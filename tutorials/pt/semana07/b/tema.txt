@@ -1,0 +1,6 @@
+{
+  "cor": 'verde',
+  "letra": 14
+  "escuro": True,
+  "pastas": ["docs", "fotos"]
+}

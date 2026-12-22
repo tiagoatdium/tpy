@@ -1,0 +1,34 @@
+Python para todos
+Algoritmos em Python
+Algoritmos e dados
+Jogos de tabuleiro para dias de chuva
+ÁRVORES, grafos e labirintos
+Guia de campo das árvores
+O guarda-chuva que falava
+Dados: limpar, contar e desenhar
+Python, passo a passo
+
+Receitas para uma cozinha pequena
+A cozinha dos dados
+Mapas e labirintos
+Como guardar água da chuva
+Música feita com números
+Números primos e outros mistérios
+O livro dos mapas antigos
+Contar até 100 em binário
+Passo a passo: pão caseiro
+Pequenos robôs, grandes ideias
+Robôs que desenham mapas
+Bases de dados para bibliotecas
+A biblioteca-fantasma da ilha
+Uma horta na varanda
+Fotografia à noite
+Estrelas e constelações
+Desenhar estrelas com Python
+Guarda a chuva para o verão
+Xadrez: aberturas e finais
+Jogos de cartas para dois
+Programação de jogos em Python
+Ciência de dados, passo a passo
+A passo de caracol
+Cada passo conta a dobrar

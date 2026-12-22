@@ -1,0 +1,6 @@
+{
+  "V1": {"material": "vidro", "tara": 40},
+  "V2": {"material": "vidro", "tara": 40},
+  "P1": {"material": "papel", "tara": 25.5},
+  "P2": {"material": "papel", "tara": 25.5}
+}

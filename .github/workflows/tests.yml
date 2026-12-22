@@ -1,0 +1,53 @@
+name: Testes do tpy
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ['3.13', '3.14']
+    name: ${{ matrix.os }} · Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Versões do Python e do Tk
+        run: python -c "import sys, tkinter; print(sys.version); print('Tk', tkinter.Tcl().eval('info patchlevel'))"
+      - name: O tpy.pyw corresponde às fontes
+        run: python tools/build.py --check
+      - run: python -m pip install pytest numpy matplotlib
+      - name: Preparar o ZIP do curso
+        run: python -c "import shutil; shutil.make_archive('curso', 'zip', 'tutorials', 'pt')"
+
+      # O Linux do GitHub não tem ecrã: usar um virtual.
+      - if: runner.os == 'Linux'
+        name: Instalar o ecrã virtual
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth
+      - if: runner.os == 'Linux'
+        name: Testes do editor
+        run: |
+          xvfb-run -a python -m unittest discover -s tests -v
+          xvfb-run -a -s '-screen 0 1366x768x24 -dpi 144' python -m unittest discover -s tests -p test_worksheet_pane.py -v
+      - if: runner.os == 'Linux'
+        name: As 28 fichas, em separador e lado a lado
+        run: |
+          xvfb-run -a python tests/check_course.py curso.zip --expected 28
+          xvfb-run -a python tests/check_course.py curso.zip --expected 28 --side
+
+      - if: runner.os != 'Linux'
+        name: Testes do editor
+        run: python -m unittest discover -s tests -v
+      # Lado a lado só em Linux: a janela pode não caber no ecrã destas máquinas.
+      - if: runner.os != 'Linux'
+        name: As 28 fichas
+        run: python tests/check_course.py curso.zip --expected 28
