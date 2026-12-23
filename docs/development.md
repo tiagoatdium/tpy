@@ -43,8 +43,8 @@ o resultado antes de gravar. O auxiliar arranca antes de importar Tk. Manter
 
 ## Testes no GitHub
 
-Cada push e cada pull request correm [estes testes](../.github/workflows/tests.yml) em Linux, Windows e
-macOS, com Python 3.13 e 3.14: as fontes e o `tpy.pyw`, os testes do editor e as 28 fichas. Em Linux as
+Cada push e cada pull request correm [estes testes](../.github/workflows/tests.yml) em Linux e
+Windows, com Python 3.13 e 3.14: as fontes e o `tpy.pyw`, os testes do editor e as 28 fichas. Em Linux as
 fichas abrem também lado a lado.
 
 ## Verificar o curso
