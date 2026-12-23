@@ -171,8 +171,14 @@ class GuiTestCase(unittest.TestCase):
         reporter.start()
         self.addCleanup(reporter.stop)
         self.addCleanup(lambda: self.assertFalse(errors, "".join(errors)))
+        # Em Windows, um menu aberto bloqueia o teste até alguém o fechar.
+        popup = patch.object(tk.Menu, "tk_popup", lambda menu, *a: None)
+        popup.start()
+        self.addCleanup(popup.stop)
         self.root = tk.Tk()
         self.app = tpy.App(self.root, folder=self.folder)
+        self.root.maxsize(3000, 2000)
+        self.root.geometry("1150x810")
         self.wait(lambda: self.app.state == "idle")
 
     def tearDown(self):

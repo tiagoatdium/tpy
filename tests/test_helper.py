@@ -154,6 +154,7 @@ class ShellTests(HelperTestCase):
         self.assertEqual(finished["status"], "error")
         self.assertGreaterEqual(finished["seconds"], 0)
         # Um erro verdadeiro: se o Python mudar a mensagem, a dica deixa de aparecer.
+        self.driver.close()
         path = write(self.folder, "local.py",
                      "visitas = 0\ndef registar():\n  visitas = visitas + 1\nregistar()\n")
         events = self.start(run_path=path)

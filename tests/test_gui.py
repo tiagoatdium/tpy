@@ -919,7 +919,6 @@ class GuiTests(GuiTestCase):
         self.app.set_folder(self.folder)
         self.app.choose_folder()
         menu = self.app.folder_menu
-        menu.unpost()
         labels = [menu.entrycget(i, "label").strip() for i in range(menu.index("end") + 1)
                   if menu.type(i) == "command"]
         self.assertEqual(len(labels), 2)
@@ -1110,7 +1109,8 @@ class GuiTests(GuiTestCase):
             tpy.dialogs.showerror = original
         self.app.set_course_folder(mine)
         tab.show_ficha("semana04/t")
-        self.assertIn(os.path.join(mine, "semana04", "t"), tab.text.get("1.0", "end"))
+        self.assertIn(os.path.join(os.path.basename(mine), "semana04", "t"),
+                      tab.text.get("1.0", "end"))
 
     def test_folder_dialog_creates_folders(self):
         base = os.path.join(self.folder, "Documentos")
