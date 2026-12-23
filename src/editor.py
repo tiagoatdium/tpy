@@ -52,7 +52,7 @@ class EditorTab(ttk.Frame):
         hscroll = ttk.Scrollbar(body, orient="horizontal", command=self.text.xview)
         self._vscroll = vscroll
         self.text.configure(yscrollcommand=self._on_yscroll,
-                            xscrollcommand=autohide(hscroll))
+                            xscrollcommand=autohide(hscroll, steady=True))
         self.gutter.grid(row=0, column=0, sticky="ns")
         self.text.grid(row=0, column=1, sticky="nsew")
         vscroll.grid(row=0, column=2, sticky="ns")

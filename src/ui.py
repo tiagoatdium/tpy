@@ -1,6 +1,7 @@
 import os
 import re
 import sys
+import time
 
 from .constants import APP_NAME
 from .i18n import _, detect_language, set_language
@@ -786,18 +787,26 @@ def themed_menu(master):
     return menu
 
 
-def autohide(scrollbar):
+def autohide(scrollbar, steady=False):
     """yscrollcommand/xscrollcommand que esconde a barra quando tudo cabe.
 
     Só para widgets sem quebra de linha (o tamanho do conteúdo não muda
     quando a barra aparece). A barra tem de estar colocada com grid.
+
+    ``steady``: para a barra horizontal de um Text, cuja largura só conta as linhas à
+    vista. Se a última for a mais comprida, a barra tapa-a e deixa de fazer falta. Sem
+    esperar, aparecia e desaparecia sem parar.
     """
+    shown = [0.0]
+
     def set_view(first, last):
         scrollbar.set(first, last)
-        if float(first) <= 0.0 and float(last) >= 1.0:
+        if float(first) > 0.0 or float(last) < 1.0:
+            if not scrollbar.winfo_manager():
+                shown[0] = time.monotonic()
+                scrollbar.grid()
+        elif not steady or time.monotonic() - shown[0] > 0.5:
             scrollbar.grid_remove()
-        else:
-            scrollbar.grid()
     return set_view
 
 

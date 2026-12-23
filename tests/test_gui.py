@@ -11,6 +11,36 @@ from support import GuiTestCase, tk, tpy, ttk
 
 
 class GuiTests(GuiTestCase):
+    def test_a_long_last_line_does_not_make_the_bar_flicker(self):
+        """A barra horizontal tapava a linha comprida, desaparecia e voltava, sem fim. Só
+        acontece com algumas alturas da janela."""
+        text = "x = 1\n" * 60
+        tab = self.app.open_file(self.write("longo.py", text))
+        redraw, calls = tab.gutter.delete, []
+        tab.gutter.delete = lambda *a: (calls.append(1), redraw(*a))
+
+        def spin(seconds):
+            limit = time.monotonic() + seconds
+            while time.monotonic() < limit:
+                self.root.dooneevent(2)        # sem esperar por novos eventos
+
+        for height in range(780, 800, 3):
+            self.root.geometry(f"1150x{height}")
+            tab.text.delete("1.0", "end")      # sem a barra, antes de medir
+            tab.text.insert("1.0", text)
+            tab.text.yview("1.0")
+            spin(0.7)
+            bottom = int(tab.text.index(f"@0,{tab.text.winfo_height() - 1}").split(".")[0])
+            lines = text.splitlines()
+            lines[bottom - 1] = "# " + "x" * 400
+            tab.text.delete("1.0", "end")
+            tab.text.insert("1.0", "\n".join(lines))
+            tab.text.yview("1.0")
+            calls.clear()
+            spin(0.2)
+            with self.subTest(height):
+                self.assertLess(len(calls), 40)
+
     def test_tree_hides_pycache(self):
         tree = self.app.file_tree.tree
         self.assertEqual(tree.get_children(""), (self.folder,))
