@@ -2,6 +2,8 @@
 
 import os
 import shutil
+import subprocess
+import sys
 import time
 import unittest
 
@@ -384,38 +386,44 @@ class GuiTests(GuiTestCase):
         self.assertTrue(stop.instate(["disabled"]))
 
     def test_first_start_asks_for_the_language(self):
+        """Num processo à parte, como o aluno: a janela da língua fecha e abre o editor."""
         config = os.path.join(self.folder, "novo.json")
-        built = []
+        script = self.write("arranque.py", """
+import sys
+sys.path.insert(0, sys.argv[1])
+from support import tk, tpy
+del tpy.os.environ["TPY_LANG"]
+answer, original = sys.argv[2], tk.Tk.mainloop
 
-        mine = self.root
+def mainloop(window):
+    if hasattr(window, "language_buttons"):
+        print("pergunta")
+        button = window.language_buttons.get(answer)
+        window.after(1, button.invoke if button else window.destroy)
+    original(window)
 
-        class FakeApp:
-            restart_requested = False
+class FakeApp:
+    restart_requested = False
 
-            def __init__(self, root, folder=None):
-                built.append(tpy.load_config().get("language"))
-                # O mainloop só acabava sem janelas, e a deste teste continua aberta.
-                root.after(1, lambda: (root.destroy(), mine.quit()))
+    def __init__(self, root, folder=None):
+        print("editor", tpy.load_config().get("language"))
+        root.after(1, root.destroy)
 
-        def answer(window):
-            if hasattr(window, "language_buttons"):
-                window.language_buttons["pt"].invoke()
-            else:
-                original(window)
+tk.Tk.mainloop, tpy.App = mainloop, FakeApp
+tpy.main([])
+print("fim")
+""")
 
-        original = tk.Tk.mainloop
-        with patch.dict(os.environ, {"TPY_CONFIG": config}), patch.object(tpy, "App", FakeApp), \
-                patch.object(tk.Tk, "mainloop", answer):
-            os.environ.pop("TPY_LANG", None)
-            tpy.main([])
-            self.assertEqual(built, ["pt"])
-            with patch.object(tpy, "choose_first_language", side_effect=AssertionError):
-                tpy.main([])                        # só pergunta uma vez
-            os.remove(config)
-            with patch.object(tpy, "choose_first_language", return_value=None):
-                tpy.main([])                        # fechou a janela: não abre
-        self.assertEqual(built, ["pt", "pt"])
+        def start(answer):
+            done = subprocess.run(
+                [sys.executable, script, os.path.dirname(os.path.abspath(__file__)), answer],
+                env=dict(os.environ, TPY_CONFIG=config), capture_output=True, text=True, timeout=60)
+            return done.stdout.split() or done.stderr
+
+        self.assertEqual(start("fechar"), ["pergunta", "fim"])       # não abre
         self.assertFalse(os.path.exists(config))
+        self.assertEqual(start("pt"), ["pergunta", "editor", "pt", "fim"])
+        self.assertEqual(start("en"), ["editor", "pt", "fim"])       # só pergunta uma vez
 
     def test_offer_course_folder(self):
         documents = os.path.join(self.folder, "Documents")
