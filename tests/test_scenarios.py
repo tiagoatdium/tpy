@@ -148,7 +148,9 @@ class StepScenarioTests(HelperTestCase):
             """)
         self.start_step(path, {path: [4]})
         # Parado na linha 4: o after() da janela corre na mesma.
-        events = self.driver.events_until("out", timeout=10)
+        events = []
+        while not BackendDriver.text(events).endswith("\n"):     # pode chegar em dois bocados
+            events += self.driver.events_until("out", timeout=10)
         self.assertEqual(BackendDriver.text(events), "tique\n")
         self.assertFalse([e for e in events if e["ev"] == "paused"])
         self.driver.backend.send(cmd="step", mode="continue", breakpoints={})

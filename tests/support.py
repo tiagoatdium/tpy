@@ -111,6 +111,14 @@ class BackendDriver:
         streams = streams or ("out",)
         return "".join(m["s"] for m in events if m["ev"] in streams)
 
+    def line(self, timeout=5):
+        """A próxima linha de saída. O print escreve o texto e o \\n em separado, e podem
+        chegar em dois eventos."""
+        text = ""
+        while not text.endswith("\n"):
+            text += self.text(self.events_until("out", timeout))
+        return text
+
     def exec(self, src, timeout=10):
         self.backend.send(cmd="exec", src=src)
         return self.events_until("ready", timeout)

@@ -496,11 +496,10 @@ class WindowTests(HelperTestCase):
             janela.after(300, lambda: print("tick"))
             """)
         self.start(run_path=path)
-        events = self.driver.events_until("out", timeout=5)
-        self.assertEqual(BackendDriver.text(events), "tick\n")
+        self.assertEqual(self.driver.line(), "tick\n")
         self.driver.backend.send(cmd="exec", src="janela.after(200, lambda: print('tack'))")
         self.driver.events_until()
-        self.assertEqual(BackendDriver.text(self.driver.events_until("out", timeout=5)), "tack\n")
+        self.assertEqual(self.driver.line(), "tack\n")
 
     def test_windows_keep_working_while_waiting_for_input(self):
         path = write(self.folder, "espera.py", """\
@@ -511,10 +510,7 @@ class WindowTests(HelperTestCase):
             """)
         self.driver = BackendDriver(self.folder, run_path=path)
         self.driver.events_until("need_input")
-        text = ""
-        while not text.endswith("\n"):        # pode chegar em dois bocados
-            text += BackendDriver.text(self.driver.events_until("out", timeout=5))
-        self.assertEqual(text, "tick\n")
+        self.assertEqual(self.driver.line(), "tick\n")
         self.driver.backend.send(cmd="input", text="Ana")
         self.driver.events_until()
 
