@@ -366,14 +366,14 @@ class StudentScenarioTests(GuiTestCase):
 import time
 while True:
     try:
+        print("a correr", flush=True)
         time.sleep(0.05)
     except KeyboardInterrupt:
         print("não paro", flush=True)
 """)
         self.app.open_file(os.path.join(self.folder, "teimoso.py"))
         self.app.run_current()
-        self.wait(lambda: self.app.state == "busy")
-        time.sleep(0.3)
+        self.wait(lambda: "a correr" in self.console_text())
         self.app.interrupt()
         self.wait(lambda: "não paro" in self.console_text())
         self.wait(lambda: self.app.state == "idle", timeout=15)
