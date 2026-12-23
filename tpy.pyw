@@ -18,7 +18,7 @@ uma mensagem JSON por linha. Usa apenas a biblioteca padrão.
 """
 
 APP_NAME = "tpy"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 GITHUB_USER = "tiagoatdium"
 PROJECT_URL = f"https://github.com/{GITHUB_USER}/tpy"
 

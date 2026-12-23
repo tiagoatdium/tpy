@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.1
+
+- Worksheets open beside the code. In a narrow window they still open in a tab.
+- File names in worksheets are highlighted, and a click opens the file. If needed, it starts the worksheet or offers to create the program.
+- tpy asks for the language the first time it starts.
+- Ctrl + mouse wheel changes the text size of the panel under the mouse only. Ctrl+= and Ctrl+- change every panel.
+- About has its own button, with a link to the project on GitHub.
+- The file explorer grows with the window until you drag its divider.
+- Fixed: Stop was ignored if clicked while the program was starting.
+- Fixed: the horizontal scrollbar could flicker and slow down the editor when the last visible line was long.
+
 ## 0.1.0
 
 First public release.
