@@ -76,9 +76,11 @@ class ShortcutTest(GuiTestCase):
         tab = self.app.open_file(path)
         self.wait(lambda: self.app.state == "idle")
         before = self.console_text()
+        tab.text.focus_force()
         tab.text.event_generate("<Shift-F5>")
         self.assertEqual(self.console_text(), before)        # sem nada a correr
         self.app.run_current()
         self.wait(lambda: "a correr" in self.console_text())
+        tab.text.focus_force()
         tab.text.event_generate("<Shift-F5>")
         self.wait(lambda: self.app.state == "idle")

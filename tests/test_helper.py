@@ -116,17 +116,17 @@ class ShellTests(HelperTestCase):
         self.assertEqual(self.driver.text(self.driver.exec("r")), "0\n")
 
     def test_stop_hides_library_frames(self):
-        # Parar dentro de código da biblioteca (aqui, queue.get): o traceback
+        # Parar dentro de código da biblioteca (aqui, sched.run): o traceback
         # termina na linha do estudante, como ao parar o mainloop do tkinter.
         self.start()
-        self.driver.backend.send(cmd="exec", src="import queue\nprint(1)\nqueue.Queue().get()\n")
+        self.driver.backend.send(cmd="exec", src=(
+            "import sched\ns = sched.scheduler()\ns.enter(60, 1, print)\nprint(1)\ns.run()\n"))
         self.driver.events_until("out")                    # já está a correr
         self.driver.backend.send(cmd="interrupt")
         err = self.driver.text(self.driver.events_until(timeout=5), "err")
         self.assertIn("KeyboardInterrupt", err)
-        self.assertIn("queue.Queue().get()", err)
-        self.assertNotIn("queue.py", err)
-        self.assertNotIn("threading.py", err)
+        self.assertIn("s.run()", err)
+        self.assertNotIn("sched.py", err)
 
     def test_completions_use_real_objects(self):
         self.start()

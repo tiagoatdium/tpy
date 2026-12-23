@@ -504,6 +504,7 @@ class LayoutTests(GuiTestCase):
         return int(value * self.app.ui_scale)
 
     def resize(self, width):
+        self.root.maxsize(3000, 2000)
         self.root.geometry(f"{self.px(width)}x{self.px(800)}")
         self.wait(lambda: abs(self.root.winfo_width() - self.px(width)) < 2)
         self.root.update()

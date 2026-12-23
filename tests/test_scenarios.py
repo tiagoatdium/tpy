@@ -356,6 +356,7 @@ class StudentScenarioTests(GuiTestCase):
         self.app.open_file(os.path.join(self.folder, "ler.py"))
         self.app.run_current()
         self.wait(lambda: self.app.waiting_input)
+        self.app.console.text.focus_force()
         self.app.console.text.event_generate("<Control-d>")
         self.wait(lambda: self.app.state == "idle")
         self.assertIn("fim dos dados", self.console_text())
