@@ -17178,11 +17178,13 @@ class App:
         bind_shortcut(r, "zoom_reset", lambda e: self.zoom(0))
         # Com a roda, só o painel debaixo do rato. Sem a linha da classe, o Tk também
         # deslocava o texto.
-        for sequence in ("<Control-MouseWheel>", "<Control-Button-4>", "<Control-Button-5>"):
+        # O número do botão não serve para decidir: o Tk 9 dá outros números.
+        for sequence, step in (("<Control-MouseWheel>", 0), ("<Control-Button-4>", 1),
+                               ("<Control-Button-5>", -1)):
             for widget_class in ("Text", "Treeview", "Listbox"):
                 r.bind_class(widget_class, sequence, lambda e: None)
-            r.bind(sequence, lambda e: self.zoom(
-                1 if e.num == 4 or getattr(e, "delta", 0) > 0 else -1, self.zoom_panel(e.widget)))
+            r.bind(sequence, lambda e, step=step: self.zoom(
+                step or (1 if e.delta > 0 else -1), self.zoom_panel(e.widget)))
         bind_caps_lock(r)
 
     # -- pasta e ficheiros -----------------------------------------------
