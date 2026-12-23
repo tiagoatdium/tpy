@@ -875,9 +875,8 @@ class App:
         a janela voltar a alargar.
         """
         minimum, maximum = self._explorer_limits()
-        part, low, high = EXPLORER_SHARE
-        automatic = max(low * self.ui_scale,
-                        min(self.main_pane.winfo_width() * part, high * self.ui_scale))
+        part, high = EXPLORER_SHARE
+        automatic = min(self.main_pane.winfo_width() * part, high * self.ui_scale)
         wanted = minimum if self.explorer_narrow else self.explorer_width or int(automatic)
         width = self._explorer_applied = max(minimum, min(wanted, maximum))
         try:

@@ -475,7 +475,7 @@ class GuiTests(GuiTestCase):
             return app.main_pane.sashpos(0)
 
         small, large = resize(int(1100 * scale)), resize(int(1900 * scale))
-        self.assertAlmostEqual(small, 240 * scale, delta=3)
+        self.assertAlmostEqual(small, 1100 * scale * 0.2, delta=8)
         self.assertAlmostEqual(large, 1900 * scale * 0.2, delta=8)
         app.main_pane.event_generate("<ButtonRelease-1>", x=large, y=10)   # só um clique
         self.assertIsNone(app.explorer_width)

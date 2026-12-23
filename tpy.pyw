@@ -10017,8 +10017,9 @@ HIDDEN_NAMES = {"__pycache__", ".git", ".venv", "venv", ".idea", ".vscode",
 MAX_OPEN_BYTES = 2_000_000
 GC_INTERVAL_S = 2.0
 # Enquanto o aluno não arrastar a divisória, o explorador acompanha a largura da janela:
-# parte da largura, mínimo e máximo em px a 100 %.
-EXPLORER_SHARE = (0.2, 240, 420)
+# parte da largura e máximo em px a 100 %. Um mínimo maior do que o de baixo tirava à ficha
+# o espaço ao lado do código, num portátil com o ecrã a 150 %.
+EXPLORER_SHARE = (0.2, 420)
 CONTROL_MASK = 0x0004         # em event.state
 EXPLORER_MIN_WIDTH = 160     # px a 100 %; o editor fica sempre com pelo menos
 EDITOR_MIN_WIDTH = 320       # esta largura
@@ -17014,9 +17015,8 @@ class App:
         a janela voltar a alargar.
         """
         minimum, maximum = self._explorer_limits()
-        part, low, high = EXPLORER_SHARE
-        automatic = max(low * self.ui_scale,
-                        min(self.main_pane.winfo_width() * part, high * self.ui_scale))
+        part, high = EXPLORER_SHARE
+        automatic = min(self.main_pane.winfo_width() * part, high * self.ui_scale)
         wanted = minimum if self.explorer_narrow else self.explorer_width or int(automatic)
         width = self._explorer_applied = max(minimum, min(wanted, maximum))
         try:
