@@ -1,4 +1,5 @@
 import builtins
+import contextlib
 import difflib
 import gc
 import keyword
@@ -31,8 +32,8 @@ from .language import (
     INDENT_WIDTH, expand_leading_tabs, explain_exception, format_duration,
 )
 from .storage import (
-    RECOVERY_BEAT_S, _recovery_file, copy_json, default_folder, drop_recovery, folder_label,
-    format_moment, is_inside, list_versions, load_config, move_history, moved_path,
+    CWD_IS_LOCKED, RECOVERY_BEAT_S, _recovery_file, copy_json, default_folder, drop_recovery,
+    folder_label, format_moment, is_inside, list_versions, load_config, move_history, moved_path,
     nearest_folder, pending_recoveries, read_version, remove_record, save_config, touch_recovery,
     update_recent, write_recovery,
 )
@@ -1588,6 +1589,22 @@ class App:
             if tab.dirty and not self._save_tab(tab):
                 return False
         return True
+
+    @contextlib.contextmanager
+    def folder_released(self, path):
+        """Fecha a consola enquanto se muda o nome de ``path`` ou se apaga: o Windows
+        não deixa mexer na pasta de trabalho de um processo."""
+        cwd = self.backend.cwd
+        release = (CWD_IS_LOCKED and self.state != "busy" and self.job is None
+                   and cwd and is_inside(cwd, path))
+        if release:
+            self.backend.kill()
+        try:
+            yield
+        finally:
+            if release and self.backend.proc is None:
+                self.console.separator(_("Interpreter restarted"))
+                self.start_shell(cwd=self.backend.cwd)
 
     def paths_renamed(self, old, new):
         saved = self.config.get("breakpoints", {})

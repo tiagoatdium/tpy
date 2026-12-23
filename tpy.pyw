@@ -4192,6 +4192,9 @@ def update_recent(recent, path, limit=RECENT_LIMIT):
     return ([path] + others)[:limit]
 
 
+CWD_IS_LOCKED = os.name == "nt"
+
+
 def is_inside(path, folder):
     """``path`` é ``folder`` ou fica dentro dela."""
     path = os.path.normcase(os.path.abspath(path))
@@ -11471,12 +11474,13 @@ class FileTree(ttk.Frame):
             dialogs.showerror(_("Rename"), _("\"{name}\" already exists.").format(name=name),
                                  parent=self.app.root)
             return
-        try:
-            os.rename(path, new)
-        except OSError as exc:
-            dialogs.showerror(_("Rename"), str(exc), parent=self.app.root)
-            return
-        self.app.paths_renamed(path, new)
+        with self.app.folder_released(path):
+            try:
+                os.rename(path, new)
+            except OSError as exc:
+                dialogs.showerror(_("Rename"), str(exc), parent=self.app.root)
+                return
+            self.app.paths_renamed(path, new)
         self.refresh()
         self.reveal(new)
 
@@ -11493,15 +11497,16 @@ class FileTree(ttk.Frame):
                 icon="warning", parent=self.app.root, yes=_("Delete"), no=_("Cancel"),
                 danger=True):
             return
-        try:
-            if is_dir:
-                shutil.rmtree(path)
-            else:
-                os.remove(path)
-        except OSError as exc:
-            dialogs.showerror(_("Delete"), str(exc), parent=self.app.root)
-            return
-        self.app.paths_deleted(path)
+        with self.app.folder_released(path):
+            try:
+                if is_dir:
+                    shutil.rmtree(path)
+                else:
+                    os.remove(path)
+            except OSError as exc:
+                dialogs.showerror(_("Delete"), str(exc), parent=self.app.root)
+                return
+            self.app.paths_deleted(path)
         self.refresh()
 
 
@@ -15944,6 +15949,7 @@ class WorksheetPane(ttk.Panedwindow):
 
 # --- src/app.py ---
 import builtins
+import contextlib
 import difflib
 import gc
 import keyword
@@ -17491,6 +17497,22 @@ class App:
             if tab.dirty and not self._save_tab(tab):
                 return False
         return True
+
+    @contextlib.contextmanager
+    def folder_released(self, path):
+        """Fecha a consola enquanto se muda o nome de ``path`` ou se apaga: o Windows
+        não deixa mexer na pasta de trabalho de um processo."""
+        cwd = self.backend.cwd
+        release = (CWD_IS_LOCKED and self.state != "busy" and self.job is None
+                   and cwd and is_inside(cwd, path))
+        if release:
+            self.backend.kill()
+        try:
+            yield
+        finally:
+            if release and self.backend.proc is None:
+                self.console.separator(_("Interpreter restarted"))
+                self.start_shell(cwd=self.backend.cwd)
 
     def paths_renamed(self, old, new):
         saved = self.config.get("breakpoints", {})

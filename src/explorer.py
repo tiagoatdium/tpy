@@ -387,12 +387,13 @@ class FileTree(ttk.Frame):
             dialogs.showerror(_("Rename"), _("\"{name}\" already exists.").format(name=name),
                                  parent=self.app.root)
             return
-        try:
-            os.rename(path, new)
-        except OSError as exc:
-            dialogs.showerror(_("Rename"), str(exc), parent=self.app.root)
-            return
-        self.app.paths_renamed(path, new)
+        with self.app.folder_released(path):
+            try:
+                os.rename(path, new)
+            except OSError as exc:
+                dialogs.showerror(_("Rename"), str(exc), parent=self.app.root)
+                return
+            self.app.paths_renamed(path, new)
         self.refresh()
         self.reveal(new)
 
@@ -409,13 +410,14 @@ class FileTree(ttk.Frame):
                 icon="warning", parent=self.app.root, yes=_("Delete"), no=_("Cancel"),
                 danger=True):
             return
-        try:
-            if is_dir:
-                shutil.rmtree(path)
-            else:
-                os.remove(path)
-        except OSError as exc:
-            dialogs.showerror(_("Delete"), str(exc), parent=self.app.root)
-            return
-        self.app.paths_deleted(path)
+        with self.app.folder_released(path):
+            try:
+                if is_dir:
+                    shutil.rmtree(path)
+                else:
+                    os.remove(path)
+            except OSError as exc:
+                dialogs.showerror(_("Delete"), str(exc), parent=self.app.root)
+                return
+            self.app.paths_deleted(path)
         self.refresh()

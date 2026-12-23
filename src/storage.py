@@ -346,6 +346,9 @@ def update_recent(recent, path, limit=RECENT_LIMIT):
     return ([path] + others)[:limit]
 
 
+CWD_IS_LOCKED = os.name == "nt"
+
+
 def is_inside(path, folder):
     """``path`` é ``folder`` ou fica dentro dela."""
     path = os.path.normcase(os.path.abspath(path))

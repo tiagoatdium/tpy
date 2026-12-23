@@ -308,6 +308,7 @@ class GuiTests(GuiTestCase):
             # Se a pasta já existe, abre-a sem perguntar.
             self.app.offer_course_folder(ask=lambda title, message: self.fail("perguntou"))
             # «Escolher outra pasta…»: a pasta do curso passa a ser a escolhida.
+            self.app.backend.kill()
             os.rmdir(course)
             mine = os.path.join(self.folder, "exemplo")
             os.mkdir(mine)

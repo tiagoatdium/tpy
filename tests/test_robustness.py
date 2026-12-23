@@ -4,6 +4,7 @@ import json
 import ntpath
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -357,8 +358,9 @@ class WindowTests(GuiTestCase):
         self.app.config["worksheet_tests"] = {os.path.join(old, "s", "t"): {"test_a.py": "x"}}
         page._answers_boxes[0].insert("1.0", "resposta")
         self.wait(lambda: self.app.state == "idle")
-        os.rename(old, new)
-        self.app.paths_renamed(old, new)
+        with self.app.folder_released(old):
+            os.rename(old, new)
+            self.app.paths_renamed(old, new)
         self.assertEqual((self.app.course_folder(), self.app.folder), (new, new))
         self.assertEqual(list(self.app.config["worksheet_tests"]), [os.path.join(new, "s", "t")])
         self.assertEqual(tpy.load_config()["course_folder"], new)
@@ -372,16 +374,52 @@ class WindowTests(GuiTestCase):
             os.mkdir(folder)
             self.app.set_folder(folder)
             self.wait(lambda: self.app.state == "idle")
-            os.rmdir(folder)
             if by_editor:
-                self.app.paths_deleted(folder)
+                with self.app.folder_released(folder):
+                    os.rmdir(folder)
+                    self.app.paths_deleted(folder)
                 self.assertEqual(self.app.folder, self.folder)
             else:
+                if tpy.CWD_IS_LOCKED:
+                    self.app.backend.kill()
+                os.rmdir(folder)
                 self.app.restart_shell()                 # apagada fora do tpy
             self.wait(lambda: self.app.state == "idle")
             self.app.console.clear()
             self.type_in_console("print(6 * 7)")
             self.wait(lambda: "\n42\n" in self.console_text())
+
+    def test_explorer_frees_the_console_folder_in_windows(self):
+        old, new = (os.path.join(self.folder, name) for name in ("semana01", "semana02"))
+        os.mkdir(old)
+        self.app.set_folder(old)
+        self.wait(lambda: self.app.state == "idle")
+        tree = self.app.file_tree
+        rename, rmtree, live = os.rename, shutil.rmtree, []
+
+        def checked(action):
+            def run(path, *args, **kwargs):
+                if path in (old, new):
+                    live.append(self.app.backend.proc)
+                return action(path, *args, **kwargs)
+            return run
+
+        with patch.object(tpy, "CWD_IS_LOCKED", True), \
+                patch.object(os, "rename", checked(rename)), \
+                patch.object(shutil, "rmtree", checked(rmtree)), \
+                patch.object(tpy, "ask_string", lambda *a, **k: "semana02"), \
+                patch.object(tpy.dialogs, "showerror", lambda *a, **k: self.fail(a)), \
+                patch.object(tpy.dialogs, "askyesno", lambda *a, **k: True):
+            for path, action, folder in ((old, tree.rename, new), (new, tree.delete, self.folder)):
+                with patch.object(tree, "selected_path", lambda path=path: path):
+                    action()
+                self.assertFalse(os.path.exists(path))
+                self.assertEqual(self.app.folder, folder)
+                self.wait(lambda: self.app.state == "idle")
+                self.app.console.clear()
+                self.type_in_console("import os; print(os.path.basename(os.getcwd()))")
+                self.wait(lambda: f"\n{os.path.basename(folder)}\n" in self.console_text())
+        self.assertEqual(live, [None, None])
 
     def test_cancelled_quit_keeps_every_tab(self):
         for name in ("a.py", "b.py", "c.py"):
