@@ -64,10 +64,32 @@ class _InterruptGuard:
         self.depth = 0
         self.pending = False
         self.armed = False
+        self.starting = False         # um programa foi pedido e ainda não começou
+        self.early = False            # «Parar» chegou nessa altura
+        self.changing = threading.Lock()
 
     def arm(self, armed):
-        self.pending = False
-        self.armed = armed
+        with self.changing:
+            early = armed and self.early
+            self.pending = False
+            self.armed = armed and not early
+            if armed:
+                self.early = self.starting = False
+        if early:
+            raise KeyboardInterrupt
+
+    def take_early(self):
+        """O «Parar» chegou antes de o programa começar?"""
+        with self.changing:
+            early, self.early, self.starting = self.early, False, False
+        return early
+
+    def can_interrupt(self):
+        """Há um programa a correr. Se ainda está a começar, não corre."""
+        with self.changing:
+            if not self.armed and self.starting:
+                self.early = True
+            return self.armed
 
     def handler(self, signum, frame):
         if not self.armed:
@@ -326,6 +348,7 @@ class _Helper:
             elif cmd == "step":
                 self.steps.put(message)
             else:
+                self.guard.starting = True
                 self.commands.put(message)
         # O editor fechou: terminar já, mesmo a meio de um programa.
         os._exit(0)
@@ -352,7 +375,7 @@ class _Helper:
                           items=sorted({i for i in items if isinstance(i, str)}))
 
     def _interrupt(self):
-        if not self.guard.armed:
+        if not self.guard.can_interrupt():
             return
         if hasattr(signal, "pthread_kill"):
             signal.pthread_kill(self.main_ident, signal.SIGINT)
@@ -430,6 +453,7 @@ class _Helper:
 
     def serve(self, run_path=None, step=False, breakpoints=None, count=False, calls=False):
         signal.signal(signal.SIGINT, self.guard.handler)
+        self.guard.starting = run_path is not None
         threading.Thread(target=self._read_commands, daemon=True).start()
         threading.Thread(target=self._flush_periodically, daemon=True).start()
         self.channel.send("hello", version=sys.version.split()[0],
@@ -447,6 +471,7 @@ class _Helper:
             except KeyboardInterrupt:
                 # Interrupção que chegou fora do código do estudante.
                 pass
+            self.guard.take_early()            # já não é para o próximo
             try:
                 self.output.flush()
                 self._send_variables()

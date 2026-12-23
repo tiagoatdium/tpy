@@ -448,6 +448,26 @@ HAS_MATPLOTLIB = importlib.util.find_spec("matplotlib") is not None
 
 
 @unittest.skipUnless(HAS_DISPLAY, "sem ecrã para as janelas Tk")
+class EarlyStopTests(HelperTestCase):
+    def test_stop_before_the_program_starts(self):
+        """Um «Parar» durante o arranque perdia-se, e o programa era terminado à força."""
+        path = write(self.folder, "ciclo.py", "while True:\n    pass\n")
+        self.driver = BackendDriver(self.folder, run_path=path)
+        self.driver.backend.send(cmd="interrupt")          # logo, sem esperar pelo arranque
+        events = self.driver.events_until("ready")
+        self.assertEqual([m["status"] for m in events if m["ev"] == "finished"], ["stopped"])
+        self.assertIn("KeyboardInterrupt", "".join(m["s"] for m in events if m["ev"] == "err"))
+        # O pedido não fica à espera do próximo.
+        self.driver.backend.send(cmd="interrupt")
+        self.driver.backend.send(cmd="exec", src="1 + 1")
+        events = self.driver.events_until("ready")
+        self.assertIn("2", "".join(m["s"] for m in events if m["ev"] == "out"))
+        self.driver.backend.send(cmd="exec", src="while True: pass")
+        self.driver.backend.send(cmd="interrupt")
+        events = self.driver.events_until("ready")
+        self.assertIn("KeyboardInterrupt", "".join(m["s"] for m in events if m["ev"] == "err"))
+
+
 class WindowTests(HelperTestCase):
     def test_stop_while_in_tk_mainloop(self):
         # O mainloop à espera de eventos não deixava tratar o Parar.
