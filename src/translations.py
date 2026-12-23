@@ -927,6 +927,18 @@ TRANSLATIONS = {
         'fr': "À propos",
         'de': "Über",
     },
+    "Version, and the tpy page on GitHub": {
+        'pt': "A versão e a página do tpy no GitHub",
+        'es': "La versión y la página de tpy en GitHub",
+        'fr': "La version et la page de tpy sur GitHub",
+        'de': "Version und tpy-Seite auf GitHub",
+    },
+    "tpy on GitHub: the code, new versions and where to report problems": {
+        'pt': "O tpy no GitHub: o código, as versões novas e onde reportar erros",
+        'es': "tpy en GitHub: el código, las versiones nuevas y dónde informar de errores",
+        'fr': "tpy sur GitHub : le code, les nouvelles versions et où signaler les erreurs",
+        'de': "tpy auf GitHub: der Code, neue Versionen und wo man Fehler meldet",
+    },
     "Version {version}": {
         'pt': "Versão {version}",
         'es': "Versión {version}",

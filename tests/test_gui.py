@@ -317,6 +317,24 @@ class GuiTests(GuiTestCase):
         self.assertEqual({k: v[0][0].actual("size") for k, v in app.panel_fonts.items()}, before)
         self.assertEqual(app.console.variables.boxes.zoom, 1)
 
+    def test_the_about_button_keeps_its_name(self):
+        self.root.geometry(f"{int(1180 * self.app.ui_scale)}x700")
+        self.wait(lambda: self.app._toolbar_compact)
+        button = self.app.about_button
+        self.assertEqual(str(button.cget("compound")), "left")
+        self.assertLess(button.winfo_x() + button.winfo_width(), self.root.winfo_width())
+        titles = []
+
+        def inspect():
+            for widget in self.root.winfo_children():
+                if isinstance(widget, tk.Toplevel):
+                    titles.append(widget.title())
+                    widget.destroy()
+
+        self.root.after(300, inspect)
+        button.invoke()
+        self.assertEqual(titles, [tpy._("About") + " tpy"])
+
     def test_toolbar_becomes_compact_when_narrow(self):
         full = self.app._toolbar_full_width or self.app.toolbar.winfo_reqwidth()
         if full + 40 < self.root.winfo_screenwidth():
@@ -336,7 +354,7 @@ class GuiTests(GuiTestCase):
         self.root.update()
         order = [b.tpy_key for b in sorted(buttons, key=lambda b: b.winfo_x())]
         self.assertEqual(order, ["book", "open", "new", "save", "run_white", "stop", "tests",
-                                 "step", "count", "package", "layout", "globe", "theme", "help"])
+                                 "step", "count", "package", "layout", "globe", "theme", "help", "about"])
         self.assertIn("Ctrl+T", self.app.tests_button.cget("text"))
         console = self.app.console
         self.assertEqual(console.clear_button.cget("text"), "Limpar")

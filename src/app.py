@@ -334,7 +334,7 @@ class App:
     # Ordem pela qual os botões perdem o texto quando falta espaço
     # (primeiro os menos usados).
     COMPACT_ORDER = ("layout", "package", "theme", "save", "help", "new", "open", "count",
-                     "step", "stop", "book", "tests")
+                     "step", "stop", "book", "tests", "about")
 
     def _fit_toolbar(self, event=None):
         """Quando falta espaço (janela estreita ou escala grande), os botões
@@ -532,8 +532,10 @@ class App:
         button(" " + _("Count"), self.count_current, "count",
                _("Run the open file and show, next to each line, how many times it ran"),
                key="count")
-        # À direita, o que se escolhe uma vez. «Sobre» está na ajuda, e
-        # «Reiniciar» e «Limpar» por cima da consola, onde atuam.
+        # À direita, o que se escolhe uma vez. «Reiniciar» e «Limpar» estão por cima
+        # da consola, onde atuam.
+        self.about_button = button(" " + _("About"), self.show_about, "about",
+                                   _("Version, and the tpy page on GitHub"), side="right")
         button(" " + _("Help"), self.show_help, "help", with_keys(_("Help"), "help"), side="right")
         self.theme_button = button(" " + (_("Dark") if self.theme_mode == "dark"
                                           else _("Light")), self.switch_theme, "theme",
@@ -690,6 +692,8 @@ class App:
                    command=self.show_fichas).pack(side="left", padx=4)
         ttk.Button(buttons, text=" " + _("Help"), image=self.icons["help"], compound="left",
                    style="Link.TButton", command=self.show_help).pack(side="left", padx=4)
+        ttk.Button(buttons, text=" " + _("About"), image=self.icons["about"], compound="left",
+                   style="Link.TButton", command=self.show_about).pack(side="left", padx=4)
         return outer
 
     def _update_welcome(self):
@@ -797,7 +801,7 @@ class App:
         T = THEME
         dialog, body, footer = _dialog_window(self.root, _("About") + " " + APP_NAME)
         tk.Label(body, image=self.app_icons[0], background=T["panel"]).grid(
-            row=0, column=0, rowspan=5, sticky="n", padx=(0, 18))
+            row=0, column=0, rowspan=6, sticky="n", padx=(0, 18))
 
         def line(row, text, pady=0, **options):
             label = tk.Label(body, text=text, justify="left", background=T["panel"],
@@ -811,11 +815,12 @@ class App:
         link_font = tkfont.nametofont("TkDefaultFont").copy()
         link_font.configure(underline=True)
         dialog._link_font = link_font
-        link = line(3, PROJECT_URL.replace("https://", ""), fg=T["accent"],
+        line(3, _("tpy on GitHub: the code, new versions and where to report problems"))
+        link = line(4, PROJECT_URL.replace("https://", ""), fg=T["accent"],
                     font=link_font, cursor="hand2")
         link.bind("<Button-1>", lambda e: webbrowser.open(PROJECT_URL))
         Tooltip(link, _("Open in the browser"))
-        line(4, f"Python {self.python_version}  ·  {self.env.label()}", fg=T["muted"],
+        line(5, f"Python {self.python_version}  ·  {self.env.label()}", fg=T["muted"],
              pady=(8, 0))
         close = ttk.Button(footer, text=_("Close"), style="Run.TButton", command=dialog.destroy)
         dialog_button_pack(close, self.ui_scale)
