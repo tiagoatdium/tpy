@@ -36,7 +36,7 @@ No Windows, clica no ZIP com o botão direito e escolhe **Extrair tudo**. Não a
 
 ## Começar o curso
 
-1. Na primeira vez, o tpy propõe criar a pasta `Python` nos teus Documentos. É lá que fica o teu
+1. Escolhe a língua. Depois, o tpy propõe criar a pasta `Python` nos teus Documentos. É lá que fica o teu
    trabalho. Depois instala o **pytest**, o programa que vai verificar os teus exercícios a partir da
    ficha 04. Precisa de Internet, demora cerca de um minuto e só acontece uma vez. Vês o progresso na
    consola, em baixo. Fica numa pasta do tpy e não altera o teu Python.

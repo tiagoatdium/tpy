@@ -43,7 +43,7 @@ from .testing import (
 )
 from .ui import (
     COLORS, COURSE_FOLDER, EDITOR_MIN_WIDTH, EXPLORER_MIN_WIDTH, EXPLORER_SHARE,
-    GC_INTERVAL_S, MAX_OPEN_BYTES,
+    choose_first_language, GC_INTERVAL_S, MAX_OPEN_BYTES,
     SIDE_WIDTH, TEXT_EXTENSIONS, THEME, Tooltip, _dialog_window, _run_dialog, ask_choice,
     ask_directory, ask_string, bind_caps_lock, dialog_button_pack, dialogs, grey_icon, load_icon, menu_label,
     monospace_family, set_palette, set_title_bar_dark, show_dialog, themed_menu, tk, tkfont,
@@ -2768,6 +2768,13 @@ def main(argv=None):
     folder = argv[0] if argv and os.path.isdir(argv[0]) else None
     enable_windows_dpi_awareness()
     avoid_slow_input_method()           # antes de criar a janela
+    config = load_config()
+    if config.get("language") not in LANGUAGES and not os.environ.get("TPY_LANG"):
+        # A primeira pergunta de todas: as seguintes já vêm na língua do aluno.
+        language = choose_first_language(config.get("theme"))
+        if language is None:
+            return
+        save_config(dict(config, language=language))
     while True:
         root = tk.Tk(className=APP_NAME)
         app = App(root, folder=folder)

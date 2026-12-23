@@ -4,7 +4,7 @@ import sys
 import time
 
 from .constants import APP_NAME
-from .i18n import _, detect_language, set_language
+from .i18n import LANGUAGES, _, detect_language, set_language
 from .icons import ICON_DATA
 from .language import completion_token, filter_completions
 from .storage import default_folder
@@ -456,6 +456,62 @@ def dialog_button_pack(button, scale):
     """Coloca um botão na barra do diálogo, maior do que os da barra de ferramentas."""
     button.pack(side="left", padx=(int(10 * scale), 0), ipadx=int(6 * scale),
                 ipady=int(2 * scale))
+
+
+def choose_first_language(theme=None):
+    """A primeira janela de todas, antes do editor: a língua. None se a fecharem."""
+    set_palette(theme)
+    T = THEME
+    root = tk.Tk(className=APP_NAME)
+    root.withdraw()
+    root.title(APP_NAME)
+    root.resizable(False, False)
+    root.configure(background=T["panel"])
+    scale = dialog_scale(root)
+    result = {"code": None}
+    base = tkfont.nametofont("TkDefaultFont", root=root)
+    size = max(10, base.actual("size"))
+    fonts = root._fonts = [base.copy() for _k in range(3)]
+    for font, points, weight in zip(fonts, (size + 5, size + 2, size), ("bold", "bold", "normal")):
+        font.configure(size=points, weight=weight)
+    body = tk.Frame(root, background=T["panel"])
+    body.pack(padx=int(48 * scale), pady=int(32 * scale))
+    image = root._icon = load_icon(root, "app", 64)
+    tk.Label(body, image=image, background=T["panel"]).pack()
+    tk.Label(body, text="Language · Língua · Idioma\nLangue · Sprache", font=fonts[0],
+             background=T["panel"], foreground=T["text"]).pack(pady=(int(14 * scale), int(18 * scale)))
+
+    def choose(code):
+        result["code"] = code
+        root.destroy()
+
+    buttons = root.language_buttons = {}
+    likely = detect_language()
+    for code in sorted(LANGUAGES, key=lambda c: c != likely):
+        button = buttons[code] = tk.Button(
+            body, text=LANGUAGES[code].split(" (")[0], font=fonts[1], width=22, relief="flat",
+            cursor="hand2", background=T["accent_soft"], foreground=T["accent"],
+            activebackground=T["hover"], activeforeground=T["accent"], borderwidth=0,
+            highlightthickness=2, highlightbackground=T["panel"], highlightcolor=T["accent"],
+            command=lambda c=code: choose(c))
+        button.bind("<Return>", lambda e, c=code: choose(c))
+        button.pack(fill="x", ipady=int(7 * scale), pady=int(4 * scale))
+    tk.Label(body, text="The course worksheets are only in Portuguese for now.", font=fonts[2],
+             background=T["panel"], foreground=T["muted"]).pack(pady=(int(14 * scale), 0))
+    order = [buttons[c] for c in sorted(LANGUAGES, key=lambda c: c != likely)]
+    for k, button in enumerate(order):
+        button.bind("<Down>", lambda e, k=k: order[(k + 1) % len(order)].focus_set())
+        button.bind("<Up>", lambda e, k=k: order[k - 1].focus_set())
+    root.bind("<Escape>", lambda e: root.destroy())
+    root.update_idletasks()
+    x = (root.winfo_screenwidth() - root.winfo_reqwidth()) // 2
+    y = (root.winfo_screenheight() - root.winfo_reqheight()) // 3
+    root.geometry(f"+{max(0, x)}+{max(0, y)}")
+    root.deiconify()
+    root.lift()
+    order[0].focus_force()
+    root.mainloop()
+    return result["code"]
 
 
 def _run_dialog(parent, dialog, focus):

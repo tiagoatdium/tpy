@@ -365,6 +365,40 @@ class GuiTests(GuiTestCase):
         self.wait(lambda: self.app.state == "idle")
         self.assertTrue(stop.instate(["disabled"]))
 
+    def test_first_start_asks_for_the_language(self):
+        config = os.path.join(self.folder, "novo.json")
+        built = []
+
+        mine = self.root
+
+        class FakeApp:
+            restart_requested = False
+
+            def __init__(self, root, folder=None):
+                built.append(tpy.load_config().get("language"))
+                # O mainloop só acabava sem janelas, e a deste teste continua aberta.
+                root.after(1, lambda: (root.destroy(), mine.quit()))
+
+        def answer(window):
+            if hasattr(window, "language_buttons"):
+                window.language_buttons["pt"].invoke()
+            else:
+                original(window)
+
+        original = tk.Tk.mainloop
+        with patch.dict(os.environ, {"TPY_CONFIG": config}), patch.object(tpy, "App", FakeApp), \
+                patch.object(tk.Tk, "mainloop", answer):
+            os.environ.pop("TPY_LANG", None)
+            tpy.main([])
+            self.assertEqual(built, ["pt"])
+            with patch.object(tpy, "choose_first_language", side_effect=AssertionError):
+                tpy.main([])                        # só pergunta uma vez
+            os.remove(config)
+            with patch.object(tpy, "choose_first_language", return_value=None):
+                tpy.main([])                        # fechou a janela: não abre
+        self.assertEqual(built, ["pt", "pt"])
+        self.assertFalse(os.path.exists(config))
+
     def test_offer_course_folder(self):
         documents = os.path.join(self.folder, "Documents")
         os.mkdir(documents)
