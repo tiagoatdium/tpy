@@ -11,7 +11,7 @@ Lês a ficha, escreves o programa e testas, tudo na mesma janela e no teu comput
 ![O tpy com o código, a ficha ao lado e as variáveis em caixas e setas](docs/imagens/tpy.png)
 
 *In English: tpy is a beginner-friendly Python editor. The interface is available in English,
-Spanish, French and German, but the course is only in Portuguese for now.*
+Spanish, French and German. The course is only in Portuguese for now (other languages planned).*
 
 ## Instalar
 
