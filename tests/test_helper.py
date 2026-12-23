@@ -511,7 +511,10 @@ class WindowTests(HelperTestCase):
             """)
         self.driver = BackendDriver(self.folder, run_path=path)
         self.driver.events_until("need_input")
-        self.assertEqual(BackendDriver.text(self.driver.events_until("out", timeout=5)), "tick\n")
+        text = ""
+        while not text.endswith("\n"):        # pode chegar em dois bocados
+            text += BackendDriver.text(self.driver.events_until("out", timeout=5))
+        self.assertEqual(text, "tick\n")
         self.driver.backend.send(cmd="input", text="Ana")
         self.driver.events_until()
 
