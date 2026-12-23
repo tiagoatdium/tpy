@@ -19,7 +19,7 @@ Spanish, French and German. The course is only in Portuguese for now (other lang
 
 | Sistema | Como |
 | --- | --- |
-| Windows (não testado) | Descarrega-o de <https://www.python.org/downloads/> e instala com as opções propostas |
+| Windows (só com testes automáticos) | Descarrega-o de <https://www.python.org/downloads/> e instala com as opções propostas |
 | macOS (não testado) | Descarrega-o de <https://www.python.org/downloads/> |
 | Ubuntu, Debian | `sudo apt install python3 python3-tk python3-venv` |
 
@@ -78,13 +78,15 @@ de Python. Não recolhe nem envia nada sobre ti.
 
 ## Onde foi testado
 
-**O tpy ainda não foi testado em Windows nem em macOS.** Deve funcionar, porque só usa o Python e o Tk
-que vêm com o instalador, mas ninguém o confirmou. Se experimentares, conta como correu numa *issue*.
+**Em Windows, os testes automáticos passam, mas ainda ninguém usou o tpy no dia a dia. Em macOS, não foi
+testado.** Deve funcionar, porque só usa o Python e o Tk que vêm com o instalador. Se experimentares num
+destes sistemas, conta como correu numa *issue*.
 
 | | Sistema | Python | Tk |
 | --- | --- | --- | --- |
 | Testes automáticos e curso completo | Linux, Debian 13 | 3.13.5 | 8.6.16 |
 | Testes automáticos e curso completo | Linux, Debian 13 | 3.14.7 | 9.0.4 |
+| Testes automáticos e curso completo | Linux (Ubuntu) e Windows, no GitHub | 3.13 e 3.14 | a do Python |
 | Uso manual durante o desenvolvimento | Linux, Ubuntu com GNOME | 3.14.4 | 8.6.17 |
 
 As soluções das fichas foram verificadas com Python 3.13.5, pytest 9.1.1, NumPy 2.5.3 e Matplotlib 3.11.2.

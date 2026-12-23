@@ -9,4 +9,4 @@ First public release.
 - pytest integration, with readable results and links to the lines that failed.
 - Introductory programming course in Portuguese, with 28 worksheets, hints and solutions.
 - Interface in English, Portuguese, Spanish, French and German, with light and dark themes.
-- Tested on Linux only. Windows and macOS have not been tested yet.
+- Automated tests pass on Linux and Windows. Used by hand on Linux only. macOS has not been tested yet.
