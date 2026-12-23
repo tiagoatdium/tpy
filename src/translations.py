@@ -921,12 +921,6 @@ TRANSLATIONS = {
         'fr': "Version {version}",
         'de': "Version {version}",
     },
-    "No AI, no autocomplete, no extensions: just Python.": {
-        'pt': "Sem IA, sem autocompletar, sem extensões: só Python.",
-        'es': "Sin IA, sin autocompletado, sin extensiones: solo Python.",
-        'fr': "Sans IA, sans autocomplétion, sans extensions : juste Python.",
-        'de': "Keine KI, keine Autovervollständigung, keine Erweiterungen: nur Python.",
-    },
     "Open in the browser": {
         'pt': "Abrir no navegador",
         'es': "Abrir en el navegador",

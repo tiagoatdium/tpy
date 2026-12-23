@@ -4,7 +4,7 @@ O tpy é um editor simples com um curso completo de introdução à programaçã
 Lês a ficha, escreves o programa e testas, tudo na mesma janela e no teu computador.
 
 - **28 fichas em português,** da primeira expressão até um motor de pesquisa feito por ti.
-- **Sem contas, sem anúncios e sem IA.** As dicas e as soluções estão em cada ficha, para abrires só quando quiseres.
+- **Sem contas e sem anúncios.** As dicas e as soluções estão em cada ficha, para abrires só quando quiseres.
 - **Vês o que o programa faz:** passo a passo, variáveis em caixas e setas, árvore das chamadas.
 - **Não precisas de saber programar.** Cada ficha foi pensada para 90 minutos.
 

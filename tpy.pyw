@@ -2323,12 +2323,6 @@ TRANSLATIONS = {
         'fr': "Version {version}",
         'de': "Version {version}",
     },
-    "No AI, no autocomplete, no extensions: just Python.": {
-        'pt': "Sem IA, sem autocompletar, sem extensões: só Python.",
-        'es': "Sin IA, sin autocompletado, sin extensiones: solo Python.",
-        'fr': "Sans IA, sans autocomplétion, sans extensions : juste Python.",
-        'de': "Keine KI, keine Autovervollständigung, keine Erweiterungen: nur Python.",
-    },
     "Open in the browser": {
         'pt': "Abrir no navegador",
         'es': "Abrir en el navegador",
@@ -16687,8 +16681,7 @@ class App:
 
         line(0, APP_NAME, font=self.h2_font)
         line(1, _("Version {version}").format(version=VERSION), fg=T["muted"])
-        line(2, _("A Python editor for learners") + "\n"
-             + _("No AI, no autocomplete, no extensions: just Python."), pady=8)
+        line(2, _("A Python editor for learners"), pady=8)
         link_font = tkfont.nametofont("TkDefaultFont").copy()
         link_font.configure(underline=True)
         dialog._link_font = link_font

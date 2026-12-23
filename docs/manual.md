@@ -3,8 +3,8 @@
 Referência completa das funcionalidades, da configuração e do funcionamento interno.
 Para instalar e começar a aprender, ver o [README](../README.md).
 
-É um único ficheiro (`tpy.pyw`) e usa apenas a biblioteca padrão. Não tem IA nem
-extensões, e só completa nomes quando o aluno o pede (Ctrl+Espaço). A instalação de
+É um único ficheiro (`tpy.pyw`) e usa apenas a biblioteca padrão. Não tem
+extensões e só completa nomes quando o aluno o pede (Ctrl+Espaço). A instalação de
 pacotes com pip e a transferência de fichas remotas usam a rede.
 
 ## Pacotes e ambientes
