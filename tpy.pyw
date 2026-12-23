@@ -13976,7 +13976,7 @@ HELP = {
         ('li', '"Clear", above the console (Ctrl+L), clears the console. Variables are kept; to clear them, use "Restart".'),
         ('h2', '2. Worksheets'),
         ('p', 'The “Worksheets” button shows the course that comes with tpy. Click one to read it: it opens in a tab, like this help.'),
-        ('li', 'Choose “Side by side” (F4) to read the worksheet on the right while writing code. Drag the divider to adjust the width. Press F4 again to return to a tab. A narrow window temporarily uses a tab.'),
+        ('li', 'The worksheet opens to the right of the code. Drag the divider to adjust the width. Press F4 to see it in a tab, and F4 again to go back. A narrow window temporarily uses a tab.'),
         ('li', 'Choose a folder for your work. Start copies missing files, closes files from other folders and opens the program of the first exercise.'),
         ('li', 'Edited tests are kept. Look for an updated copy ending in .novo beside your file. Use Ctrl+T to run the selected tests.'),
         ('li', 'The name of a file, such as hello.py, is highlighted. Click it to open the file. If you have not started the worksheet, tpy starts it first.'),
@@ -14110,7 +14110,7 @@ HELP = {
         ('li', '«Limpar», por cima da consola (Ctrl+L), apaga o que está na consola. As variáveis continuam disponíveis; para as apagar, usa «Reiniciar».'),
         ('h2', '2. Fichas'),
         ('p', 'O botão «Fichas» mostra o curso que vem com o tpy. Clica numa ficha para a ler: abre num separador, como esta ajuda.'),
-        ('li', 'Escolhe «Lado a lado» (F4) para leres a ficha à direita enquanto escreves o programa. Arrasta a divisória para ajustar a largura. Volta a carregar em F4 para regressar ao separador. Se a janela ficar estreita, a ficha passa temporariamente para um separador.'),
+        ('li', 'A ficha abre à direita do código. Arrasta a divisória para ajustar a largura. Carrega em F4 para a veres num separador, e outra vez para voltar. Se a janela ficar estreita, a ficha passa temporariamente para um separador.'),
         ('li', 'Escolhe uma pasta para o teu trabalho. «Começar» copia os ficheiros em falta, fecha os de outras pastas e abre o programa do primeiro exercício.'),
         ('li', 'Se já alteraste os testes e houver uma versão nova, procura a cópia com a extensão .novo junto do teu ficheiro. Usa Ctrl+T para executar os testes que escolheste.'),
         ('li', 'O nome de um ficheiro, como ola.py, aparece realçado. Clica nele para o abrires. Se ainda não começaste a ficha, o tpy começa-a primeiro.'),
@@ -14244,7 +14244,7 @@ HELP = {
         ('li', '«Limpiar», encima de la consola (Ctrl+L), borra la consola. Las variables se mantienen; para borrarlas, use «Reiniciar».'),
         ('h2', '2. Fichas'),
         ('p', 'El botón «Fichas» muestra el curso que viene con tpy. Haga clic en una para leerla: se abre en una pestaña, como esta ayuda.'),
-        ('li', 'Elige «En paralelo» (F4) para leer la ficha a la derecha mientras escribes el programa. Arrastra la división para ajustar el ancho. Pulsa F4 para volver a la pestaña. Si la ventana es estrecha, la ficha pasa temporalmente a una pestaña.'),
+        ('li', 'La ficha se abre a la derecha del código. Arrastra la división para ajustar el ancho. Pulsa F4 para verla en una pestaña, y otra vez para volver. Si la ventana es estrecha, la ficha pasa temporalmente a una pestaña.'),
         ('li', 'Elija una carpeta para su trabajo. Empezar copia lo que falta, cierra los archivos de otras carpetas y abre el programa del primer ejercicio.'),
         ('li', 'Si has editado las pruebas, la actualización queda en un archivo .novo. Use Ctrl+T para ejecutar las pruebas elegidas.'),
         ('li', 'El nombre de un archivo, como hola.py, aparece resaltado. Haga clic en él para abrirlo. Si todavía no ha empezado la ficha, tpy la empieza primero.'),
@@ -14378,7 +14378,7 @@ HELP = {
         ('li', '« Effacer », au-dessus de la console (Ctrl+L), efface la console. Les variables sont conservées ; pour les effacer, utilisez « Redémarrer ».'),
         ('h2', '2. Fiches'),
         ('p', "Le bouton « Fiches » affiche le cours fourni avec tpy. Cliquez sur une fiche pour la lire : elle s'ouvre dans un onglet, comme cette aide."),
-        ('li', 'Choisissez « Côte à côte » (F4) pour lire la fiche à droite du code. Faites glisser la séparation pour régler la largeur. Appuyez à nouveau sur F4 pour revenir à un onglet. Une fenêtre étroite affiche temporairement la fiche dans un onglet.'),
+        ('li', 'La fiche s’ouvre à droite du code. Faites glisser la séparation pour régler la largeur. Appuyez sur F4 pour l’afficher dans un onglet, et à nouveau pour revenir. Une fenêtre étroite affiche temporairement la fiche dans un onglet.'),
         ('li', 'Choisissez un dossier pour votre travail. Commencer copie les fichiers manquants, ferme ceux des autres dossiers et ouvre le programme du premier exercice.'),
         ('li', 'Si vous avez modifié les tests, la mise à jour est enregistrée dans un fichier .novo. Ctrl+T lance les tests choisis.'),
         ('li', 'Le nom d\'un fichier, comme bonjour.py, est mis en évidence. Cliquez dessus pour l\'ouvrir. Si la fiche n\'est pas encore commencée, tpy la commence d\'abord.'),
@@ -14512,7 +14512,7 @@ HELP = {
         ('li', '„Leeren“ über der Konsole (Ctrl+L) leert die Konsole. Die Variablen bleiben erhalten; um sie zu löschen, verwenden Sie „Neustart“.'),
         ('h2', '2. Arbeitsblätter'),
         ('p', 'Die Schaltfläche „Arbeitsblätter“ zeigt den Kurs, der mit tpy geliefert wird. Klicken Sie auf eines, um es zu lesen: Es öffnet sich in einem Tab, wie diese Hilfe.'),
-        ('li', 'Mit „Nebeneinander“ (F4) kannst du das Arbeitsblatt rechts neben dem Code lesen. Ziehe die Trennlinie, um die Breite anzupassen. Mit F4 kehrst du zum Tab zurück. Bei schmalem Fenster erscheint das Blatt vorübergehend als Tab.'),
+        ('li', 'Das Arbeitsblatt öffnet sich rechts neben dem Code. Ziehe die Trennlinie, um die Breite anzupassen. Mit F4 erscheint es in einem Tab, mit einem weiteren F4 wieder daneben. Bei schmalem Fenster erscheint das Blatt vorübergehend als Tab.'),
         ('li', 'Wählen Sie einen Ordner für Ihre Arbeit. Beginnen kopiert fehlende Dateien, schließt Dateien aus anderen Ordnern und öffnet das Programm der ersten Aufgabe.'),
         ('li', 'Nach eigenen Änderungen an Tests finden Sie die neue Version in einer .novo-Datei. Ctrl+T startet die gewählten Tests.'),
         ('li', 'Der Name einer Datei, etwa hallo.py, ist hervorgehoben. Klicken Sie darauf, um sie zu öffnen. Ist das Arbeitsblatt noch nicht begonnen, beginnt tpy es zuerst.'),
@@ -16054,7 +16054,7 @@ class WorksheetPane(ttk.Panedwindow):
             return
         nb = app.notebook
         minimum, maximum = self._limits()
-        side = app.config.get("worksheet_side", False) and maximum >= minimum
+        side = app.config.get("worksheet_side", True) and maximum >= minimum
         if side and not self.split:
             if str(page) in nb.tabs():
                 # O ttk escolheria o vizinho da ficha, que pode ser outro programa.

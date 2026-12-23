@@ -42,7 +42,7 @@ No Windows, clica no ZIP com o botão direito e escolhe **Extrair tudo**. Não a
    consola, em baixo. Fica numa pasta do tpy e não altera o teu Python.
 2. Clica em **Fichas** e abre a ficha 01.
 3. Clica em **Começar**. O tpy copia os ficheiros da ficha para a tua pasta e abre o primeiro.
-4. Usa **F4** para teres a ficha ao lado do código.
+4. A ficha fica ao lado do código. Com **F4**, passa para um separador, e volta com outro **F4**.
 
 Faz as fichas por ordem, porque cada uma usa o que as anteriores ensinaram. Escreve a tua previsão
 antes de executares. Se não conseguires avançar, abre primeiro a dica e só depois a solução.
@@ -58,7 +58,7 @@ final usam o Matplotlib e o NumPy. Carrega em **F7** e escolhe **Instalar pacote
 | Ctrl+T ou F6 | Correr os testes |
 | Shift+F5 | Parar o programa |
 | Alt+R | Passo a passo |
-| F4 | Ficha ao lado do código |
+| F4 | Ficha ao lado do código ou num separador |
 | F1 | Ajuda, com todos os atalhos |
 
 ## Se algo correr mal

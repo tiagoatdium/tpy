@@ -4,7 +4,7 @@
 
 **O que calcula o Python?** Em cada exercício, prevê o resultado, executa o código e compara. Se os valores forem diferentes, descobre a primeira operação em que te enganaste.
 
-Clica em **Começar**. O tpy copia os ficheiros para a tua pasta de trabalho. Usa **F4** para manter a ficha ao lado do código. Se precisares de ajuda, abre **Consultar dica**. Tenta novamente antes de escolher **Ver solução**.
+Clica em **Começar**. O tpy copia os ficheiros para a tua pasta de trabalho. Se a ficha tapar o código, alarga a janela ou carrega em **F4**. Se precisares de ajuda, abre **Consultar dica**. Tenta novamente antes de escolher **Ver solução**.
 
 ## 1. Usa a consola · 5 min
 

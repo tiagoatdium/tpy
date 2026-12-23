@@ -32,9 +32,9 @@ class CourseTest(GuiTestCase):
         if args.expected is not None:
             self.assertEqual(len(sheets), args.expected)
         self.app.set_course_folder(str(course))
+        self.app.config["worksheet_side"] = args.side
         if args.side:
             self.root.geometry("1260x740")
-            self.app.config["worksheet_side"] = True
             self.root.update()
         durations = []
         answers = files = 0

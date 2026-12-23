@@ -27,10 +27,22 @@ class WorksheetPaneTests(GuiTestCase):
         self.app.config["fichas_source"] = str(source)
         self.app.set_course_folder(str(self.course))
         self.editor = self.app.open_file(str(Path(self.folder) / "prog.py"))
+        self.app.config["worksheet_side"] = False    # os testes passam de uma vista à outra
         self.app.show_fichas()
         self.page = self.app.fichas_tab
         self.page.show_ficha("semana02/t")
         self.root.update()
+
+    def test_side_by_side_unless_the_window_is_narrow(self):
+        self.page.close_button.invoke()
+        del self.app.config["worksheet_side"]
+        self.app.show_fichas()
+        self.root.update()
+        self.assertTrue(self.pane.split)
+        self.assertIs(self.app.current_tab(), self.editor)       # o código continua à vista
+        self.root.geometry(f"{int(620 * self.app.ui_scale)}x720")
+        self.wait(lambda: not self.pane.split)
+        self.assertIn(str(self.app.fichas_tab), self.app.notebook.tabs())
 
     def file_sheet(self):
         sheet = Path(self.folder) / "fichas" / "semana03" / "a"

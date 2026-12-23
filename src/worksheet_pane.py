@@ -57,7 +57,7 @@ class WorksheetPane(ttk.Panedwindow):
             return
         nb = app.notebook
         minimum, maximum = self._limits()
-        side = app.config.get("worksheet_side", False) and maximum >= minimum
+        side = app.config.get("worksheet_side", True) and maximum >= minimum
         if side and not self.split:
             if str(page) in nb.tabs():
                 # O ttk escolheria o vizinho da ficha, que pode ser outro programa.

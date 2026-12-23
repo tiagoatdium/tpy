@@ -198,10 +198,10 @@ ambiente próprio e nunca alteram o Python do sistema.
   normal do pytest não muda. As linhas `ficheiro.py:23:` também são ligações.
   Se o pytest não estiver instalado, propõe instalá-lo.
 - **Fichas** (o primeiro botão da barra) mostra o curso que vem com o tpy,
-  na pasta `tutorials/`, ou outras fichas, agrupadas por pasta (`semana04/a`). Escolhe **Lado a lado** (F4)
-  para manter a ficha à direita enquanto editas, executas ou segues o programa
-  passo a passo. Arrasta a divisória para ajustar a largura. Escolhe **Em
-  separador** ou volta a carregar em F4 para regressar ao separador. A ficha
+  na pasta `tutorials/`, ou outras fichas, agrupadas por pasta (`semana04/a`). A ficha
+  abre à direita e lá fica enquanto editas, executas ou segues o programa
+  passo a passo. Arrasta a divisória para ajustar a largura. **F4** passa-a para
+  um separador, e volta a pô-la ao lado. A ficha
   mantém as respostas e a posição de leitura. Se a janela ficar estreita, passa
   temporariamente para um separador e volta ao lado quando houver espaço.
   Com as duas vistas abertas, clica na ficha ou no código para escolher onde
@@ -343,7 +343,7 @@ Opções que se podem mudar à mão:
 | `"variables_view"` | `"table"` | `"boxes"` começa com as variáveis em caixas e setas; `"calls"`, com a árvore das chamadas |
 | `"variables_zoom"` | `1.0` | zoom das Caixas (de `0.5` a `3.0`) |
 | `"calls_zoom"` | `1.0` | zoom da árvore das Chamadas (de `0.5` a `3.0`) |
-| `"worksheet_side"` | `false` | `true` abre as fichas ao lado do editor quando há espaço |
+| `"worksheet_side"` | `true` | `false` abre as fichas num separador. Ao lado do editor, só quando há espaço |
 | `"worksheet_width"` | automática | largura do painel das fichas em píxeis, guardada ao arrastar a divisória |
 | `"variables_side"` | `false` | `true` começa com as variáveis à direita da janela, com a altura toda |
 | `"theme"` | `"light"` | `"dark"` para o tema escuro |

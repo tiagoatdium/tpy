@@ -6,7 +6,7 @@
 
 1. Carrega em **Fichas**. O curso já vem com o tpy. Se a lista estiver vazia, escolhe **Abrir pasta de fichas…** e seleciona a pasta `tutorials/pt`.
 2. Escolhe uma pasta para o teu trabalho, fora da pasta do tpy. Em cada ficha, **Começar** copia os ficheiros iniciais para essa pasta. Edita a tua cópia.
-3. Usa **F4** para ler a ficha ao lado do código. **Ctrl+R** executa o ficheiro aberto e **F5** também serve. **Alt+R** inicia o passo a passo e **Alt+→** avança uma linha.
+3. A ficha fica ao lado do código. Se a janela for estreita, abre num separador. **F4** troca entre as duas vistas. **Ctrl+R** executa o ficheiro aberto e **F5** também serve. **Alt+R** inicia o passo a passo e **Alt+→** avança uma linha.
 4. Com **F7**, confirma os pacotes necessários. Vais usar pytest a partir da ficha 04, Matplotlib na 22 e NumPy na 23. Se faltar algum, escolhe **Instalar pacote**. Depois de instalados, podes trabalhar sem rede.
 
 ## Experimentar e pedir ajuda
