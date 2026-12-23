@@ -64,7 +64,7 @@ class Console(ttk.Frame):
         self._split_done = False
         self.split.bind("<Configure>", self._initial_split, add=True)
         self.text = GuardedText(
-            body, self._allow_edit, wrap="char", undo=False, font=app.font,
+            body, self._allow_edit, wrap="char", undo=False, font=app.console_font,
             bg=COLORS["console_bg"], fg=COLORS["out"], insertbackground=COLORS["fg"],
             insertwidth=2, selectbackground=COLORS["select"],
             selectforeground=COLORS["fg"],
@@ -79,9 +79,9 @@ class Console(ttk.Frame):
         self.variables_button.pack_configure(
             padx=(0, scroll.winfo_reqwidth() + int(4 * app.ui_scale)))
 
-        self.text.tag_configure("prompt", font=app.bold_font)
+        self.text.tag_configure("prompt", font=app.console_bold)
         for kind in BANNER_KINDS:
-            self.text.tag_configure(f"banner_{kind}", font=app.ui_bold,
+            self.text.tag_configure(f"banner_{kind}", font=app.console_banner,
                                     spacing1=4, spacing3=4, lmargin1=8)
         self.apply_colors()
         self.text.tag_configure("link", underline=True)

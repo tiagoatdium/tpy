@@ -10007,6 +10007,7 @@ GC_INTERVAL_S = 2.0
 # Enquanto o aluno não arrastar a divisória, o explorador acompanha a largura da janela:
 # parte da largura, mínimo e máximo em px a 100 %.
 EXPLORER_SHARE = (0.2, 240, 420)
+CONTROL_MASK = 0x0004         # em event.state
 EXPLORER_MIN_WIDTH = 160     # px a 100 %; o editor fica sempre com pelo menos
 EDITOR_MIN_WIDTH = 320       # esta largura
 SIDE_WIDTH = 360             # px a 100 %: as variáveis ao lado, de início
@@ -10158,7 +10159,7 @@ class Completer:
         popup = tk.Toplevel(self.text)
         popup.wm_overrideredirect(True)
         listbox = tk.Listbox(
-            popup, font=self.app.font, activestyle="none", exportselection=False,
+            popup, font=self.text.cget("font"), activestyle="none", exportselection=False,
             background=T["panel"], foreground=T["text"], highlightthickness=1,
             highlightbackground=T["border"], highlightcolor=T["border"], relief="flat",
             borderwidth=0, selectbackground=T["accent_soft"], selectforeground=T["text"],
@@ -11159,11 +11160,13 @@ class FileTree(ttk.Frame):
                       "file": load_icon(self, "file", size)}
         # No Windows (Tk 8.6) a altura das linhas é fixa (20 px) e corta o
         # texto quando o ecrã tem escala > 100 %: calculá-la a partir da fonte.
-        self.item_font = tkfont.nametofont("TkDefaultFont")
         style = ttk.Style(self)
-        row_height = (max(self.item_font.metrics("linespace"), size)
-                      + max(4, int(6 * app.ui_scale)))
-        style.configure("Files.Treeview", rowheight=row_height)
+        # O estilo base é também o da janela para escolher uma pasta, que não tem zoom.
+        style.configure("Files.Treeview", rowheight=self._row_height(
+            tkfont.nametofont("TkDefaultFont")))
+        self.item_font = app.explorer_font
+        style.configure("Explorer.Files.Treeview", font=self.item_font,
+                        rowheight=self._row_height(self.item_font))
         try:
             # Pode vir com unidades (Tk 9), por exemplo "20p".
             self.indent = int(self.winfo_fpixels(
@@ -11179,7 +11182,7 @@ class FileTree(ttk.Frame):
         body = ttk.Frame(self, style="Panel.TFrame")
         body.pack(fill="both", expand=True)
         self.tree = ttk.Treeview(body, show="tree", selectmode="browse",
-                                 style="Files.Treeview")
+                                 style="Explorer.Files.Treeview")
         vscroll = ttk.Scrollbar(body, orient="vertical", command=self.tree.yview)
         self.hscroll = ttk.Scrollbar(body, orient="horizontal", command=self.tree.xview)
         self.tree.configure(yscrollcommand=autohide(vscroll),
@@ -11190,7 +11193,7 @@ class FileTree(ttk.Frame):
         self.hscroll.grid_remove()
         body.rowconfigure(0, weight=1)
         body.columnconfigure(0, weight=1)
-        self.tree.tag_configure("root", font=app.ui_bold)
+        self.tree.tag_configure("root", font=app.explorer_bold)
         # Sem pastas abertas: uma indicação e o botão «Abrir pasta».
         self.empty = ttk.Frame(body, style="Panel.TFrame", padding=(14, 12))
         ttk.Label(self.empty, text=_("No folder open."), style="Hint.TLabel",
@@ -11290,6 +11293,15 @@ class FileTree(ttk.Frame):
         iid = self.tree.focus()
         if iid and os.path.isdir(iid):
             self._fill(iid, iid)
+        self.schedule_fit()
+
+    def _row_height(self, font):
+        return max(font.metrics("linespace"), self.icon_size) + max(4, int(6 * self.app.ui_scale))
+
+    def font_changed(self):
+        ttk.Style(self).configure("Explorer.Files.Treeview",
+                                  rowheight=self._row_height(self.item_font))
+        self._hide_tip()
         self.schedule_fit()
 
     def schedule_fit(self):
@@ -12082,7 +12094,7 @@ class EditorTab(ttk.Frame):
         t.bind("<Configure>", lambda e: self.draw_gutter())
         t.bind("<KeyRelease>", self._on_cursor_moved)
         t.bind("<ButtonRelease-1>", self._on_cursor_moved)
-        self.gutter.bind("<MouseWheel>", lambda e: t.event_generate(
+        self.gutter.bind("<MouseWheel>", lambda e: e.state & CONTROL_MASK or t.event_generate(
             "<MouseWheel>", delta=e.delta))
 
     def _on_cursor_moved(self, event=None):
@@ -13375,6 +13387,16 @@ class VariablesPanel(ttk.Frame):
         self.tree.bind("<Double-Button-1>", self._insert_name)
         self._show_view()
 
+    def zoom_drawing(self, step):
+        """O zoom do desenho à vista; ``step`` 0 repõe-no. Na tabela não há desenho."""
+        drawing = {"boxes": self.boxes, "calls": self.calls_view}.get(self.view)
+        if drawing is None:
+            return
+        if step:
+            drawing.zoom_by(step)
+        else:
+            drawing.set_zoom(1.0)
+
     def set_view(self, view):
         """Tabela, Caixas ou Chamadas (fica guardado)."""
         if view == self.view:
@@ -13587,7 +13609,7 @@ class Console(ttk.Frame):
         self._split_done = False
         self.split.bind("<Configure>", self._initial_split, add=True)
         self.text = GuardedText(
-            body, self._allow_edit, wrap="char", undo=False, font=app.font,
+            body, self._allow_edit, wrap="char", undo=False, font=app.console_font,
             bg=COLORS["console_bg"], fg=COLORS["out"], insertbackground=COLORS["fg"],
             insertwidth=2, selectbackground=COLORS["select"],
             selectforeground=COLORS["fg"],
@@ -13602,9 +13624,9 @@ class Console(ttk.Frame):
         self.variables_button.pack_configure(
             padx=(0, scroll.winfo_reqwidth() + int(4 * app.ui_scale)))
 
-        self.text.tag_configure("prompt", font=app.bold_font)
+        self.text.tag_configure("prompt", font=app.console_bold)
         for kind in BANNER_KINDS:
-            self.text.tag_configure(f"banner_{kind}", font=app.ui_bold,
+            self.text.tag_configure(f"banner_{kind}", font=app.console_banner,
                                     spacing1=4, spacing3=4, lmargin1=8)
         self.apply_colors()
         self.text.tag_configure("link", underline=True)
@@ -13974,6 +13996,7 @@ HELP = {
         ('li', 'The theme button next to "Help" shows the current theme (Light or Dark) and switches to the other one. The window reloads and your choice is remembered.'),
         ('li', 'The globe button (EN, PT, ...) changes the language of the interface.'),
         ('li', '"Clear", above the console (Ctrl+L), clears the console. Variables are kept; to clear them, use "Restart".'),
+        ('li', 'Ctrl + mouse wheel changes the text size of the panel under the mouse. Ctrl+= and Ctrl+- change every panel, and Ctrl+0 goes back to normal.'),
         ('h2', '2. Worksheets'),
         ('p', 'The “Worksheets” button shows the course that comes with tpy. Click one to read it: it opens in a tab, like this help.'),
         ('li', 'The worksheet opens to the right of the code. Drag the divider to adjust the width. Press F4 to see it in a tab, and F4 again to go back. A narrow window temporarily uses a tab.'),
@@ -14085,7 +14108,7 @@ HELP = {
             ('complete', 'Complete the name'),
             ('indent unindent', 'Indent  /  unindent the selected lines'),
             ('comment', 'Comment or uncomment lines'),
-            ('zoom_in zoom_out', 'Larger  /  smaller text (also in this help)'),
+            ('zoom_in zoom_out', 'Larger  /  smaller text in every panel'),
             ('zoom_reset', 'Normal text size'),
             ('clear', 'Clear the console'),
             ('interrupt', 'In the console: copy the selection or stop the program'),
@@ -14108,6 +14131,7 @@ HELP = {
         ('li', 'O botão do tema, ao lado de «Ajuda», mostra o tema atual (Claro ou Escuro) e muda para o outro. A janela é recarregada e a escolha fica guardada.'),
         ('li', 'O botão do globo (PT, EN, ...) muda a língua da interface.'),
         ('li', '«Limpar», por cima da consola (Ctrl+L), apaga o que está na consola. As variáveis continuam disponíveis; para as apagar, usa «Reiniciar».'),
+        ('li', 'Ctrl + roda do rato muda o tamanho da letra do painel debaixo do rato. Ctrl+= e Ctrl+- mudam todos os painéis, e Ctrl+0 volta ao normal.'),
         ('h2', '2. Fichas'),
         ('p', 'O botão «Fichas» mostra o curso que vem com o tpy. Clica numa ficha para a ler: abre num separador, como esta ajuda.'),
         ('li', 'A ficha abre à direita do código. Arrasta a divisória para ajustar a largura. Carrega em F4 para a veres num separador, e outra vez para voltar. Se a janela ficar estreita, a ficha passa temporariamente para um separador.'),
@@ -14219,7 +14243,7 @@ HELP = {
             ('complete', 'Completar o nome'),
             ('indent unindent', 'Indentar  /  desindentar as linhas selecionadas'),
             ('comment', 'Comentar ou descomentar linhas'),
-            ('zoom_in zoom_out', 'Aumentar  /  diminuir o texto (também nesta ajuda)'),
+            ('zoom_in zoom_out', 'Aumentar  /  diminuir o texto em todos os painéis'),
             ('zoom_reset', 'Tamanho do texto normal'),
             ('clear', 'Limpar a consola'),
             ('interrupt', 'Na consola: copiar a seleção ou parar o programa'),
@@ -14242,6 +14266,7 @@ HELP = {
         ('li', 'El botón del tema, junto a «Ayuda», muestra el tema actual (Claro u Oscuro) y cambia al otro. La ventana se recarga y la elección se recuerda.'),
         ('li', 'El botón del globo (ES, EN, ...) cambia el idioma de la interfaz.'),
         ('li', '«Limpiar», encima de la consola (Ctrl+L), borra la consola. Las variables se mantienen; para borrarlas, use «Reiniciar».'),
+        ('li', 'Ctrl + rueda del ratón cambia el tamaño de la letra del panel que está bajo el ratón. Ctrl+= y Ctrl+- cambian todos los paneles, y Ctrl+0 vuelve al tamaño normal.'),
         ('h2', '2. Fichas'),
         ('p', 'El botón «Fichas» muestra el curso que viene con tpy. Haga clic en una para leerla: se abre en una pestaña, como esta ayuda.'),
         ('li', 'La ficha se abre a la derecha del código. Arrastra la división para ajustar el ancho. Pulsa F4 para verla en una pestaña, y otra vez para volver. Si la ventana es estrecha, la ficha pasa temporalmente a una pestaña.'),
@@ -14353,7 +14378,7 @@ HELP = {
             ('complete', 'Completar el nombre'),
             ('indent unindent', 'Indentar  /  quitar indentación de las líneas seleccionadas'),
             ('comment', 'Comentar o descomentar líneas'),
-            ('zoom_in zoom_out', 'Texto más grande  /  más pequeño (también en esta ayuda)'),
+            ('zoom_in zoom_out', 'Texto más grande  /  más pequeño en todos los paneles'),
             ('zoom_reset', 'Tamaño de texto normal'),
             ('clear', 'Limpiar la consola'),
             ('interrupt', 'En la consola: copiar la selección o detener el programa'),
@@ -14376,6 +14401,7 @@ HELP = {
         ('li', 'Le bouton du thème, à côté de « Aide », indique le thème actuel (Clair ou Sombre) et passe à l’autre. La fenêtre est rechargée et le choix est mémorisé.'),
         ('li', 'Le bouton globe (FR, EN, ...) change la langue de l’interface.'),
         ('li', '« Effacer », au-dessus de la console (Ctrl+L), efface la console. Les variables sont conservées ; pour les effacer, utilisez « Redémarrer ».'),
+        ('li', 'Ctrl + molette de la souris change la taille du texte du panneau sous la souris. Ctrl+= et Ctrl+- changent tous les panneaux, et Ctrl+0 revient à la taille normale.'),
         ('h2', '2. Fiches'),
         ('p', "Le bouton « Fiches » affiche le cours fourni avec tpy. Cliquez sur une fiche pour la lire : elle s'ouvre dans un onglet, comme cette aide."),
         ('li', 'La fiche s’ouvre à droite du code. Faites glisser la séparation pour régler la largeur. Appuyez sur F4 pour l’afficher dans un onglet, et à nouveau pour revenir. Une fenêtre étroite affiche temporairement la fiche dans un onglet.'),
@@ -14487,7 +14513,7 @@ HELP = {
             ('complete', 'Compléter le nom'),
             ('indent unindent', 'Indenter  /  désindenter les lignes sélectionnées'),
             ('comment', 'Commenter ou décommenter des lignes'),
-            ('zoom_in zoom_out', 'Texte plus grand  /  plus petit (aussi dans cette aide)'),
+            ('zoom_in zoom_out', 'Texte plus grand  /  plus petit dans tous les panneaux'),
             ('zoom_reset', 'Taille de texte normale'),
             ('clear', 'Effacer la console'),
             ('interrupt', 'Dans la console : copier la sélection ou arrêter le programme'),
@@ -14510,6 +14536,7 @@ HELP = {
         ('li', 'Die Design-Schaltfläche neben „Hilfe“ zeigt das aktuelle Design (Hell oder Dunkel) und wechselt zum anderen. Das Fenster wird neu geladen und die Wahl gespeichert.'),
         ('li', 'Die Schaltfläche mit dem Globus (DE, EN, ...) ändert die Sprache der Oberfläche.'),
         ('li', '„Leeren“ über der Konsole (Ctrl+L) leert die Konsole. Die Variablen bleiben erhalten; um sie zu löschen, verwenden Sie „Neustart“.'),
+        ('li', 'Strg + Mausrad ändert die Textgröße des Bereichs unter der Maus. Strg+= und Strg+- ändern alle Bereiche, Strg+0 stellt die normale Größe wieder her.'),
         ('h2', '2. Arbeitsblätter'),
         ('p', 'Die Schaltfläche „Arbeitsblätter“ zeigt den Kurs, der mit tpy geliefert wird. Klicken Sie auf eines, um es zu lesen: Es öffnet sich in einem Tab, wie diese Hilfe.'),
         ('li', 'Das Arbeitsblatt öffnet sich rechts neben dem Code. Ziehe die Trennlinie, um die Breite anzupassen. Mit F4 erscheint es in einem Tab, mit einem weiteren F4 wieder daneben. Bei schmalem Fenster erscheint das Blatt vorübergehend als Tab.'),
@@ -14621,7 +14648,7 @@ HELP = {
             ('complete', 'Namen vervollständigen'),
             ('indent unindent', 'Markierte Zeilen einrücken  /  ausrücken'),
             ('comment', 'Zeilen aus- oder einkommentieren'),
-            ('zoom_in zoom_out', 'Text größer  /  kleiner (auch in dieser Hilfe)'),
+            ('zoom_in zoom_out', 'Text größer  /  kleiner in allen Bereichen'),
             ('zoom_reset', 'Normale Textgröße'),
             ('clear', 'Konsole leeren'),
             ('interrupt', 'In der Konsole: Auswahl kopieren oder Programm stoppen'),
@@ -14793,6 +14820,8 @@ def smooth_wheel(text, scale, widget=None):
     step = int(40 * scale)
 
     def wheel(event):
+        if event.state & CONTROL_MASK:
+            return None                           # zoom, na janela
         num = getattr(event, "num", None)
         if num == 4:
             notches = -1
@@ -16101,6 +16130,12 @@ import webbrowser
 
 # -- aplicação --------------------------------------------------------------
 
+# Os painéis com zoom próprio. "text" são as fichas e a ajuda. Os desenhos das variáveis
+# (ZoomCanvas) têm o seu. Em pontos acima e abaixo do tamanho normal.
+ZOOM_PANELS = ("editor", "console", "text", "explorer", "variables")
+ZOOM_MIN, ZOOM_MAX = -4, 20
+
+
 class App:
     def __init__(self, root, folder=None):
         self.root = root
@@ -16142,6 +16177,13 @@ class App:
             size = 12
         self.font = tkfont.Font(root, family=family, size=size)
         self.bold_font = tkfont.Font(root, family=family, size=size, weight="bold")
+        saved = self.config.get("zoom")
+        # Quantos pontos cada painel está acima ou abaixo da letra normal.
+        self.zooms = {panel: max(ZOOM_MIN, min(ZOOM_MAX, value)) if isinstance(value, int) else 0
+                      for panel in ZOOM_PANELS
+                      for value in [saved.get(panel) if isinstance(saved, dict) else 0]}
+        self.zooms["editor"] = size - 12
+
 
         self.restart_requested = False
         language = self.config.get("language") or os.environ.get("TPY_LANG")
@@ -16232,9 +16274,23 @@ class App:
         self.subtitle_font.configure(size=base.actual("size") + 1)
         self.h2_font = base.copy()
         self.h2_font.configure(size=base.actual("size") + 3, weight="bold")
+        self.console_font = self.font.copy()
+        self.console_bold = self.bold_font.copy()
+        self.console_banner = self.ui_bold.copy()
+        self.explorer_font = base.copy()
+        self.explorer_bold = self.ui_bold.copy()
         self.small_mono = tkfont.Font(self.root, family=self.font.actual("family"),
                                       size=max(9, base.actual("size")))
-        # Fontes da ajuda: acompanham o zoom (Ctrl+= / Ctrl+-) do editor.
+        self.vars_font = self.small_mono.copy()
+        # As fontes de cada painel e o tamanho normal delas.
+        self.panel_fonts = {
+            "editor": ((self.font, 12), (self.bold_font, 12)),
+            "console": ((self.console_font, 12), (self.console_bold, 12),
+                        (self.console_banner, base.actual("size"))),
+            "explorer": ((self.explorer_font, base.actual("size")),
+                         (self.explorer_bold, base.actual("size"))),
+            "variables": ((self.vars_font, self.small_mono.actual("size")),)}
+        # Fontes das fichas e da ajuda, que têm o mesmo zoom.
         # O texto para ler é maior do que o da interface (12 pt ≈ 16 px no ecrã).
         body = max(12, base.actual("size") + 2)
         self.help_base = {"body": body, "h1": body + 9, "h2": body + 4, "h3": body + 1,
@@ -16260,7 +16316,10 @@ class App:
         self.gap_font = tkfont.Font(self.root, family=base.actual("family"), size=-1)
         self.documents = []          # textos com document_text (refeitos no zoom)
         self.help_fonts["italic"].configure(slant="italic")
-        self._update_help_fonts()
+        self.panel_fonts["text"] = tuple(
+            (font, self.help_base[name]) for name, font in self.help_fonts.items())
+        for panel in ZOOM_PANELS:
+            self._size_fonts(panel)
         # Cada widget começa com a letra por omissão do Tk, mesmo quando recebe
         # outra logo a seguir. Sem ninguém a usá-la, o Tk procurava-a de novo
         # entre todas as letras instaladas para cada campo, célula e botão das
@@ -16429,8 +16488,7 @@ class App:
         style.configure("Vars.Treeview", background=T["panel"], fieldbackground=T["panel"],
                         foreground=T["text"], borderwidth=0, relief="flat",
                         lightcolor=T["panel"], darkcolor=T["panel"], bordercolor=T["panel"],
-                        font=self.small_mono,
-                        rowheight=self.small_mono.metrics("linespace") + int(6 * self.ui_scale))
+                        font=self.vars_font, rowheight=self._vars_row_height())
         style.map("Vars.Treeview", background=[("selected", T["hover"])],
                   foreground=[("selected", T["text"])])
         style.configure("Vars.Treeview.Heading", background=T["panel_alt"], foreground=T["muted"],
@@ -17045,9 +17103,13 @@ class App:
         bind_shortcut(r, "zoom_out", lambda e: self.zoom(-1))
         r.bind("<Control-KP_Subtract>", lambda e: self.zoom(-1))
         bind_shortcut(r, "zoom_reset", lambda e: self.zoom(0))
-        r.bind("<Control-MouseWheel>", lambda e: self.zoom(+1 if e.delta > 0 else -1))
-        r.bind("<Control-Button-4>", lambda e: self.zoom(+1))
-        r.bind("<Control-Button-5>", lambda e: self.zoom(-1))
+        # Com a roda, só o painel debaixo do rato. Sem a linha da classe, o Tk também
+        # deslocava o texto.
+        for sequence in ("<Control-MouseWheel>", "<Control-Button-4>", "<Control-Button-5>"):
+            for widget_class in ("Text", "Treeview", "Listbox"):
+                r.bind_class(widget_class, sequence, lambda e: None)
+            r.bind(sequence, lambda e: self.zoom(
+                1 if e.num == 4 or getattr(e, "delta", 0) > 0 else -1, self.zoom_panel(e.widget)))
         bind_caps_lock(r)
 
     # -- pasta e ficheiros -----------------------------------------------
@@ -17730,12 +17792,50 @@ class App:
             # A consola estava na pasta apagada: passa para a de cima.
             self._set_work_folder(nearest_folder(self.folder))
 
-    def zoom(self, step):
-        size = abs(int(self.font.cget("size")))
-        size = 12 if step == 0 else max(8, min(32, size + step))
-        self.font.configure(size=size)
-        self.bold_font.configure(size=size)
-        self._update_help_fonts()
+    def zoom_panel(self, widget):
+        """O painel do zoom a que ``widget`` pertence."""
+        path = str(widget)
+        for panel, owner in (("explorer", self.file_tree), ("console", self.console),
+                             ("variables", self.console.variables), ("text", self.fichas_tab),
+                             ("text", self.help_tab)):
+            if owner is not None and (path == str(owner) or path.startswith(str(owner) + ".")):
+                return panel
+        return "editor"
+
+    def zoom(self, step, panel=None):
+        """Aumenta ou diminui a letra de um painel, ou de todos. ``step`` 0: a normal."""
+        for name in ZOOM_PANELS if panel is None else (panel,):
+            if name == "variables":
+                self.console.variables.zoom_drawing(step)
+                if panel and self.console.variables.view != "table":
+                    continue
+            value = max(ZOOM_MIN, min(ZOOM_MAX, self.zooms[name] + step)) if step else 0
+            if value != self.zooms[name]:
+                self.zooms[name] = value
+                self._size_fonts(name)
+                self._panel_zoomed(name)
+        return "break"
+
+    def _size_fonts(self, panel):
+        for font, normal in self.panel_fonts[panel]:
+            font.configure(size=max(7, normal + self.zooms[panel]))
+
+    def _vars_row_height(self):
+        return self.vars_font.metrics("linespace") + int(6 * self.ui_scale)
+
+    def _panel_zoomed(self, panel):
+        """O que não acompanha sozinho o tamanho da letra."""
+        if panel == "editor":
+            for tab in self.tabs.values():
+                tab.update_tabs()
+        elif panel == "explorer":
+            self.file_tree.font_changed()
+        elif panel == "variables":
+            ttk.Style(self.root).configure("Vars.Treeview", rowheight=self._vars_row_height())
+        elif panel == "text":
+            self._documents_zoomed()
+
+    def _documents_zoomed(self):
         self.documents = [t for t in self.documents if t.winfo_exists()]
         for text in self.documents:
             document_layout(text, self)
@@ -17744,19 +17844,11 @@ class App:
             if self._fichas_zoom_id is not None:
                 self.root.after_cancel(self._fichas_zoom_id)
             self._fichas_zoom_id = self.root.after(250, self._fichas_zoomed)
-        for tab in self.tabs.values():
-            tab.update_tabs()
-        return "break"
 
     def _fichas_zoomed(self):
         self._fichas_zoom_id = None
         if self.fichas_tab is not None:
             self.fichas_tab.rerender()
-
-    def _update_help_fonts(self):
-        delta = abs(int(self.font.cget("size"))) - 12
-        for name, font in self.help_fonts.items():
-            font.configure(size=max(7, self.help_base[name] + delta))
 
     # -- estado e mensagens ----------------------------------------------
 
@@ -18695,7 +18787,8 @@ class App:
             self.close_tab(tab, ask=False)
         self.config.update(open_files=open_files, active_file=active)
         self.config.update(folder=self.folder, folders=self.folders,
-                           font_size=abs(int(self.font.cget("size"))),
+                           font_size=12 + self.zooms["editor"],
+                           zoom={k: v for k, v in self.zooms.items() if k != "editor"},
                            geometry=self.root.geometry())
         if self.explorer_width:
             self.config["chosen_explorer_width"] = self.explorer_width

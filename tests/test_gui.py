@@ -270,6 +270,53 @@ class GuiTests(GuiTestCase):
         self.app.zoom(0)
         self.assertEqual(body.actual("size"), before)
 
+    def test_wheel_zooms_only_the_panel_under_the_mouse(self):
+        app = self.app
+        app.show_help()
+        tab = app.open_file(self.write("longo.py", "x = 1\n" * 300))
+        tab.text.yview("100.0")
+        self.root.update()
+
+        def sizes():
+            return {name: fonts[0][0].actual("size") for name, fonts in app.panel_fonts.items()}
+
+        for panel, widget in (("editor", tab.text), ("editor", tab.gutter),
+                              ("console", app.console.text), ("text", app.help_tab.text),
+                              ("explorer", app.file_tree.tree),
+                              ("variables", app.console.variables.tree)):
+            with self.subTest(panel):
+                before, top = sizes(), tab.text.index("@0,0")
+                for sequence in ("<Control-Button-4>", "<Control-Button-4>", "<Control-Button-5>"):
+                    widget.event_generate(sequence, x=5, y=5)
+                    self.root.update()
+                after = sizes()
+                self.assertEqual({k for k in after if after[k] != before[k]}, {panel})
+                self.assertEqual(after[panel], before[panel] + 1)
+                self.assertEqual(tab.text.index("@0,0"), top)      # sem deslocar o texto
+        style = ttk.Style(self.root)
+        self.assertGreaterEqual(int(style.lookup("Explorer.Files.Treeview", "rowheight")),
+                                app.explorer_font.metrics("linespace"))
+        app.zoom(-1, "console")
+        app.quit()
+        saved = tpy.load_config()
+        self.assertEqual((saved["font_size"], saved["zoom"]),
+                         (14, {"console": 0, "text": 1, "explorer": 1, "variables": 1}))
+        self.root = tk.Tk()                    # para o tearDown
+        self.app = tpy.App(self.root)
+        self.assertEqual(self.app.zooms["explorer"], 1)
+
+    def test_keys_zoom_every_panel(self):
+        app = self.app
+        before = {k: v[0][0].actual("size") for k, v in app.panel_fonts.items()}
+        app.console.variables.set_view("boxes")
+        app.zoom(+1)
+        self.assertEqual({k: v[0][0].actual("size") for k, v in app.panel_fonts.items()},
+                         {k: v + 1 for k, v in before.items()})
+        self.assertGreater(app.console.variables.boxes.zoom, 1)
+        app.zoom(0)
+        self.assertEqual({k: v[0][0].actual("size") for k, v in app.panel_fonts.items()}, before)
+        self.assertEqual(app.console.variables.boxes.zoom, 1)
+
     def test_toolbar_becomes_compact_when_narrow(self):
         full = self.app._toolbar_full_width or self.app.toolbar.winfo_reqwidth()
         if full + 40 < self.root.winfo_screenwidth():

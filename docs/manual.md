@@ -316,7 +316,8 @@ ambiente próprio e nunca alteram o Python do sistema.
 - **Sobre**, no fim da Ajuda: versão, descrição e página do projeto (`PROJECT_URL`).
 - **Sair** (Ctrl+Q ou fechar a janela): pede confirmação e depois pergunta pelos
   ficheiros por guardar; qualquer "Cancelar" interrompe a saída.
-- **Zoom** (Ctrl+= / Ctrl+-) no editor, na consola e na ajuda.
+- **Zoom**: Ctrl + roda do rato muda só o painel debaixo do rato (código, consola,
+  fichas e ajuda, explorador ou variáveis). Ctrl+= e Ctrl+- mudam todos. Ctrl+0 repõe.
 - **Barra de botões**: segue a ordem do trabalho, com três grupos. Primeiro preparar
   (Fichas, Abrir pasta, Novo, Guardar), depois executar, parar e testar, e no fim
   investigar (Passo a passo e Contar). «Parar» só fica ativo com um programa a correr.

@@ -840,6 +840,16 @@ class VariablesPanel(ttk.Frame):
         self.tree.bind("<Double-Button-1>", self._insert_name)
         self._show_view()
 
+    def zoom_drawing(self, step):
+        """O zoom do desenho à vista; ``step`` 0 repõe-no. Na tabela não há desenho."""
+        drawing = {"boxes": self.boxes, "calls": self.calls_view}.get(self.view)
+        if drawing is None:
+            return
+        if step:
+            drawing.zoom_by(step)
+        else:
+            drawing.set_zoom(1.0)
+
     def set_view(self, view):
         """Tabela, Caixas ou Chamadas (fica guardado)."""
         if view == self.view:

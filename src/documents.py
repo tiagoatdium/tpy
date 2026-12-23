@@ -2,7 +2,7 @@ from .constants import APP_NAME, VERSION
 from .help_text import HELP
 from .i18n import _, current_language, shortcut
 from .shortcuts import table_keys
-from .ui import COLORS, THEME, tk, ttk
+from .ui import CONTROL_MASK, COLORS, THEME, tk, ttk
 
 
 def diagnostic_info(app):
@@ -163,6 +163,8 @@ def smooth_wheel(text, scale, widget=None):
     step = int(40 * scale)
 
     def wheel(event):
+        if event.state & CONTROL_MASK:
+            return None                           # zoom, na janela
         num = getattr(event, "num", None)
         if num == 4:
             notches = -1

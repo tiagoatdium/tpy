@@ -59,6 +59,12 @@ from .worksheets import (
 
 # -- aplicação --------------------------------------------------------------
 
+# Os painéis com zoom próprio. "text" são as fichas e a ajuda. Os desenhos das variáveis
+# (ZoomCanvas) têm o seu. Em pontos acima e abaixo do tamanho normal.
+ZOOM_PANELS = ("editor", "console", "text", "explorer", "variables")
+ZOOM_MIN, ZOOM_MAX = -4, 20
+
+
 class App:
     def __init__(self, root, folder=None):
         self.root = root
@@ -100,6 +106,13 @@ class App:
             size = 12
         self.font = tkfont.Font(root, family=family, size=size)
         self.bold_font = tkfont.Font(root, family=family, size=size, weight="bold")
+        saved = self.config.get("zoom")
+        # Quantos pontos cada painel está acima ou abaixo da letra normal.
+        self.zooms = {panel: max(ZOOM_MIN, min(ZOOM_MAX, value)) if isinstance(value, int) else 0
+                      for panel in ZOOM_PANELS
+                      for value in [saved.get(panel) if isinstance(saved, dict) else 0]}
+        self.zooms["editor"] = size - 12
+
 
         self.restart_requested = False
         language = self.config.get("language") or os.environ.get("TPY_LANG")
@@ -190,9 +203,23 @@ class App:
         self.subtitle_font.configure(size=base.actual("size") + 1)
         self.h2_font = base.copy()
         self.h2_font.configure(size=base.actual("size") + 3, weight="bold")
+        self.console_font = self.font.copy()
+        self.console_bold = self.bold_font.copy()
+        self.console_banner = self.ui_bold.copy()
+        self.explorer_font = base.copy()
+        self.explorer_bold = self.ui_bold.copy()
         self.small_mono = tkfont.Font(self.root, family=self.font.actual("family"),
                                       size=max(9, base.actual("size")))
-        # Fontes da ajuda: acompanham o zoom (Ctrl+= / Ctrl+-) do editor.
+        self.vars_font = self.small_mono.copy()
+        # As fontes de cada painel e o tamanho normal delas.
+        self.panel_fonts = {
+            "editor": ((self.font, 12), (self.bold_font, 12)),
+            "console": ((self.console_font, 12), (self.console_bold, 12),
+                        (self.console_banner, base.actual("size"))),
+            "explorer": ((self.explorer_font, base.actual("size")),
+                         (self.explorer_bold, base.actual("size"))),
+            "variables": ((self.vars_font, self.small_mono.actual("size")),)}
+        # Fontes das fichas e da ajuda, que têm o mesmo zoom.
         # O texto para ler é maior do que o da interface (12 pt ≈ 16 px no ecrã).
         body = max(12, base.actual("size") + 2)
         self.help_base = {"body": body, "h1": body + 9, "h2": body + 4, "h3": body + 1,
@@ -218,7 +245,10 @@ class App:
         self.gap_font = tkfont.Font(self.root, family=base.actual("family"), size=-1)
         self.documents = []          # textos com document_text (refeitos no zoom)
         self.help_fonts["italic"].configure(slant="italic")
-        self._update_help_fonts()
+        self.panel_fonts["text"] = tuple(
+            (font, self.help_base[name]) for name, font in self.help_fonts.items())
+        for panel in ZOOM_PANELS:
+            self._size_fonts(panel)
         # Cada widget começa com a letra por omissão do Tk, mesmo quando recebe
         # outra logo a seguir. Sem ninguém a usá-la, o Tk procurava-a de novo
         # entre todas as letras instaladas para cada campo, célula e botão das
@@ -387,8 +417,7 @@ class App:
         style.configure("Vars.Treeview", background=T["panel"], fieldbackground=T["panel"],
                         foreground=T["text"], borderwidth=0, relief="flat",
                         lightcolor=T["panel"], darkcolor=T["panel"], bordercolor=T["panel"],
-                        font=self.small_mono,
-                        rowheight=self.small_mono.metrics("linespace") + int(6 * self.ui_scale))
+                        font=self.vars_font, rowheight=self._vars_row_height())
         style.map("Vars.Treeview", background=[("selected", T["hover"])],
                   foreground=[("selected", T["text"])])
         style.configure("Vars.Treeview.Heading", background=T["panel_alt"], foreground=T["muted"],
@@ -1003,9 +1032,13 @@ class App:
         bind_shortcut(r, "zoom_out", lambda e: self.zoom(-1))
         r.bind("<Control-KP_Subtract>", lambda e: self.zoom(-1))
         bind_shortcut(r, "zoom_reset", lambda e: self.zoom(0))
-        r.bind("<Control-MouseWheel>", lambda e: self.zoom(+1 if e.delta > 0 else -1))
-        r.bind("<Control-Button-4>", lambda e: self.zoom(+1))
-        r.bind("<Control-Button-5>", lambda e: self.zoom(-1))
+        # Com a roda, só o painel debaixo do rato. Sem a linha da classe, o Tk também
+        # deslocava o texto.
+        for sequence in ("<Control-MouseWheel>", "<Control-Button-4>", "<Control-Button-5>"):
+            for widget_class in ("Text", "Treeview", "Listbox"):
+                r.bind_class(widget_class, sequence, lambda e: None)
+            r.bind(sequence, lambda e: self.zoom(
+                1 if e.num == 4 or getattr(e, "delta", 0) > 0 else -1, self.zoom_panel(e.widget)))
         bind_caps_lock(r)
 
     # -- pasta e ficheiros -----------------------------------------------
@@ -1688,12 +1721,50 @@ class App:
             # A consola estava na pasta apagada: passa para a de cima.
             self._set_work_folder(nearest_folder(self.folder))
 
-    def zoom(self, step):
-        size = abs(int(self.font.cget("size")))
-        size = 12 if step == 0 else max(8, min(32, size + step))
-        self.font.configure(size=size)
-        self.bold_font.configure(size=size)
-        self._update_help_fonts()
+    def zoom_panel(self, widget):
+        """O painel do zoom a que ``widget`` pertence."""
+        path = str(widget)
+        for panel, owner in (("explorer", self.file_tree), ("console", self.console),
+                             ("variables", self.console.variables), ("text", self.fichas_tab),
+                             ("text", self.help_tab)):
+            if owner is not None and (path == str(owner) or path.startswith(str(owner) + ".")):
+                return panel
+        return "editor"
+
+    def zoom(self, step, panel=None):
+        """Aumenta ou diminui a letra de um painel, ou de todos. ``step`` 0: a normal."""
+        for name in ZOOM_PANELS if panel is None else (panel,):
+            if name == "variables":
+                self.console.variables.zoom_drawing(step)
+                if panel and self.console.variables.view != "table":
+                    continue
+            value = max(ZOOM_MIN, min(ZOOM_MAX, self.zooms[name] + step)) if step else 0
+            if value != self.zooms[name]:
+                self.zooms[name] = value
+                self._size_fonts(name)
+                self._panel_zoomed(name)
+        return "break"
+
+    def _size_fonts(self, panel):
+        for font, normal in self.panel_fonts[panel]:
+            font.configure(size=max(7, normal + self.zooms[panel]))
+
+    def _vars_row_height(self):
+        return self.vars_font.metrics("linespace") + int(6 * self.ui_scale)
+
+    def _panel_zoomed(self, panel):
+        """O que não acompanha sozinho o tamanho da letra."""
+        if panel == "editor":
+            for tab in self.tabs.values():
+                tab.update_tabs()
+        elif panel == "explorer":
+            self.file_tree.font_changed()
+        elif panel == "variables":
+            ttk.Style(self.root).configure("Vars.Treeview", rowheight=self._vars_row_height())
+        elif panel == "text":
+            self._documents_zoomed()
+
+    def _documents_zoomed(self):
         self.documents = [t for t in self.documents if t.winfo_exists()]
         for text in self.documents:
             document_layout(text, self)
@@ -1702,19 +1773,11 @@ class App:
             if self._fichas_zoom_id is not None:
                 self.root.after_cancel(self._fichas_zoom_id)
             self._fichas_zoom_id = self.root.after(250, self._fichas_zoomed)
-        for tab in self.tabs.values():
-            tab.update_tabs()
-        return "break"
 
     def _fichas_zoomed(self):
         self._fichas_zoom_id = None
         if self.fichas_tab is not None:
             self.fichas_tab.rerender()
-
-    def _update_help_fonts(self):
-        delta = abs(int(self.font.cget("size"))) - 12
-        for name, font in self.help_fonts.items():
-            font.configure(size=max(7, self.help_base[name] + delta))
 
     # -- estado e mensagens ----------------------------------------------
 
@@ -2653,7 +2716,8 @@ class App:
             self.close_tab(tab, ask=False)
         self.config.update(open_files=open_files, active_file=active)
         self.config.update(folder=self.folder, folders=self.folders,
-                           font_size=abs(int(self.font.cget("size"))),
+                           font_size=12 + self.zooms["editor"],
+                           zoom={k: v for k, v in self.zooms.items() if k != "editor"},
                            geometry=self.root.geometry())
         if self.explorer_width:
             self.config["chosen_explorer_width"] = self.explorer_width

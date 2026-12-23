@@ -13,7 +13,7 @@ from .language import (
 )
 from .storage import atomic_write, decode_source, drop_recovery, save_version, write_recovery
 from .ui import (
-    COLORS, Completer, THEME, ask_string, autohide, bind_caps_lock, menu_label, themed_menu, tk,
+    CONTROL_MASK, COLORS, Completer, THEME, ask_string, autohide, bind_caps_lock, menu_label, themed_menu, tk,
     ttk,
 )
 
@@ -533,7 +533,7 @@ class EditorTab(ttk.Frame):
         t.bind("<Configure>", lambda e: self.draw_gutter())
         t.bind("<KeyRelease>", self._on_cursor_moved)
         t.bind("<ButtonRelease-1>", self._on_cursor_moved)
-        self.gutter.bind("<MouseWheel>", lambda e: t.event_generate(
+        self.gutter.bind("<MouseWheel>", lambda e: e.state & CONTROL_MASK or t.event_generate(
             "<MouseWheel>", delta=e.delta))
 
     def _on_cursor_moved(self, event=None):

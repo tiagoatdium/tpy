@@ -23,11 +23,13 @@ class FileTree(ttk.Frame):
                       "file": load_icon(self, "file", size)}
         # No Windows (Tk 8.6) a altura das linhas é fixa (20 px) e corta o
         # texto quando o ecrã tem escala > 100 %: calculá-la a partir da fonte.
-        self.item_font = tkfont.nametofont("TkDefaultFont")
         style = ttk.Style(self)
-        row_height = (max(self.item_font.metrics("linespace"), size)
-                      + max(4, int(6 * app.ui_scale)))
-        style.configure("Files.Treeview", rowheight=row_height)
+        # O estilo base é também o da janela para escolher uma pasta, que não tem zoom.
+        style.configure("Files.Treeview", rowheight=self._row_height(
+            tkfont.nametofont("TkDefaultFont")))
+        self.item_font = app.explorer_font
+        style.configure("Explorer.Files.Treeview", font=self.item_font,
+                        rowheight=self._row_height(self.item_font))
         try:
             # Pode vir com unidades (Tk 9), por exemplo "20p".
             self.indent = int(self.winfo_fpixels(
@@ -43,7 +45,7 @@ class FileTree(ttk.Frame):
         body = ttk.Frame(self, style="Panel.TFrame")
         body.pack(fill="both", expand=True)
         self.tree = ttk.Treeview(body, show="tree", selectmode="browse",
-                                 style="Files.Treeview")
+                                 style="Explorer.Files.Treeview")
         vscroll = ttk.Scrollbar(body, orient="vertical", command=self.tree.yview)
         self.hscroll = ttk.Scrollbar(body, orient="horizontal", command=self.tree.xview)
         self.tree.configure(yscrollcommand=autohide(vscroll),
@@ -54,7 +56,7 @@ class FileTree(ttk.Frame):
         self.hscroll.grid_remove()
         body.rowconfigure(0, weight=1)
         body.columnconfigure(0, weight=1)
-        self.tree.tag_configure("root", font=app.ui_bold)
+        self.tree.tag_configure("root", font=app.explorer_bold)
         # Sem pastas abertas: uma indicação e o botão «Abrir pasta».
         self.empty = ttk.Frame(body, style="Panel.TFrame", padding=(14, 12))
         ttk.Label(self.empty, text=_("No folder open."), style="Hint.TLabel",
@@ -154,6 +156,15 @@ class FileTree(ttk.Frame):
         iid = self.tree.focus()
         if iid and os.path.isdir(iid):
             self._fill(iid, iid)
+        self.schedule_fit()
+
+    def _row_height(self, font):
+        return max(font.metrics("linespace"), self.icon_size) + max(4, int(6 * self.app.ui_scale))
+
+    def font_changed(self):
+        ttk.Style(self).configure("Explorer.Files.Treeview",
+                                  rowheight=self._row_height(self.item_font))
+        self._hide_tip()
         self.schedule_fit()
 
     def schedule_fit(self):
