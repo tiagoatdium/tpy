@@ -165,6 +165,24 @@ class ShellTests(HelperTestCase):
                          ("AttributeError", "str", "upper"))
         self.assertFalse([m for m in events if m["ev"] == "finished"])  # só para programas
 
+    def test_closing_during_a_read_is_silent(self):
+        class Closed:
+            def __iter__(self):
+                raise ValueError("info->buf must not be NULL")
+
+            def read1(self, size):
+                raise ValueError("info->buf must not be NULL")
+
+        class Process:
+            stdout = stderr = Closed()
+
+        backend = tpy.Backend()
+        closed = backend.gen - 1
+        for read in (backend._read_stdout, backend._read_stderr):
+            read(Process(), closed)
+            self.assertRaises(ValueError, read, Process(), backend.gen)
+        self.assertTrue(backend.events.empty())
+
     def test_finished_status_for_ok_and_stopped(self):
         ok = write(self.folder, "ok.py", "x = 1\n")
         events = self.start(run_path=ok)

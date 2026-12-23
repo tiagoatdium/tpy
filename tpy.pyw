@@ -3731,22 +3731,28 @@ class Backend:
                          daemon=True).start()
 
     def _read_stdout(self, proc, gen):
-        for raw in proc.stdout:
-            message = decode_message(raw.decode("utf-8", "replace"))
-            if message is not None:
-                self.events.put((gen, message))
+        try:
+            for raw in proc.stdout:
+                message = decode_message(raw.decode("utf-8", "replace"))
+                if message is not None:
+                    self.events.put((gen, message))
+        except (OSError, ValueError):
+            if gen == self.gen:
+                raise
+            return          # kill() fechou o canal durante a leitura
         code = proc.wait()
         self.events.put((gen, {"ev": "died", "code": code}))
 
     def _read_stderr(self, proc, gen):
         # Saída escrita diretamente nos descritores (subprocessos, erros
         # fatais do interpretador).
-        while True:
-            data = proc.stderr.read1(4096)
-            if not data:
-                break
-            self.events.put((gen, {"ev": "raw",
-                                   "s": data.decode("utf-8", "replace")}))
+        try:
+            while data := proc.stderr.read1(4096):
+                self.events.put((gen, {"ev": "raw",
+                                       "s": data.decode("utf-8", "replace")}))
+        except (OSError, ValueError):
+            if gen == self.gen:
+                raise
 
     def send(self, **message):
         proc = self.proc
