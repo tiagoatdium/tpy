@@ -214,6 +214,9 @@ ambiente próprio e nunca alteram o Python do sistema.
   de código tem o botão «Copiar». Nas tabelas, clicar num trecho de código
   também o coloca na consola. É preciso carregar em Enter para o executar.
   Arrastar continua a selecionar texto para copiar com Ctrl+C.
+  O nome de um ficheiro da ficha, ou de um programa que o aluno vai criar, aparece
+  realçado e abre com um clique. Se for preciso, o tpy começa a ficha ou propõe
+  criar o ficheiro.
   Os [exemplos das fichas em português](../tutorials/pt/README.md) incluem
   «Consultar dica» e, dentro da dica, «Ver solução». Para escrever estes blocos,
   usar [o formato da ficha 01](../tutorials/pt/semana01/a/ficha.md) com

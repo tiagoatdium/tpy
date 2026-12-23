@@ -32,6 +32,67 @@ class WorksheetPaneTests(GuiTestCase):
         self.page.show_ficha("semana02/t")
         self.root.update()
 
+    def file_sheet(self):
+        sheet = Path(self.folder) / "fichas" / "semana03" / "a"
+        sheet.mkdir(parents=True)
+        (sheet / "ficha.md").write_text(
+            "# Ficheiros\n\nAbre `ola.py`, que usa `random.py` e `x = 2.0`. Cria `novo.py`. O programa "
+            "escreve `saida.txt`.\n\n| Ficheiro | Valor |\n| --- | --- |\n| `dados.txt` | `x` |\n\n"
+            "<details><summary>Consultar dica</summary>\n\nVê `ola.py`.\n\n</details>\n",
+            encoding="utf-8")
+        (sheet / "abre.py").write_text("# 1. O primeiro.\n")
+        (sheet / "ola.py").write_text("# 2. O segundo.\n")
+        (sheet / "dados.txt").write_text("1 2\n")
+        self.page.show_ficha("semana03/a")
+        self.root.update()
+        return self.course / "semana03" / "a"
+
+    def click_file(self, name):
+        text = self.page.text
+        at = text.search(name, "3.0", "end")
+        tags = [t for t in text.tag_names(at) if t in self.page._actions]
+        self.assertIn("file", text.tag_names(at))
+        self.page._actions[tags[0]](None)
+        self.root.update()
+
+    def test_file_names_stand_out_and_open(self):
+        work = self.file_sheet()
+        text = self.page.text
+        marked = [text.get(a, b) for a, b in zip(*[iter(text.tag_ranges("file"))] * 2)]
+        self.assertEqual(marked, ["ola.py", "novo.py", "ola.py"])
+        # A ficha ainda não foi começada: o clique começa-a e abre o ficheiro pedido.
+        self.click_file("ola.py")
+        self.assertTrue((work / "abre.py").is_file())
+        self.assertEqual(self.app.current_tab().path, str(work / "ola.py"))
+        # Depois, abre o do aluno, sem mexer nele.
+        (work / "ola.py").write_text("# o meu\n")
+        self.app.close_tab(self.app.current_tab(), ask=False)
+        self.click_file("ola.py")
+        self.assertIn("o meu", self.app.current_tab().content())
+
+    def test_file_names_in_the_list_and_in_tables(self):
+        work = self.file_sheet()
+        text = self.page.text
+        at = text.search("dados.txt", "1.0", "end")
+        self.assertIn("file_link", text.tag_names(at))
+        cell = next(w for grid, _n in self.page._tables for w in grid.winfo_children()
+                    if isinstance(w, tpy.tk.Text) and w.tag_ranges("file"))
+        cell.mark_set("current", "1.2")
+        x, y, w, h = cell.bbox("1.2")
+        cell.event_generate("<Motion>", x=x + 2, y=y + 4)
+        cell.event_generate("<ButtonPress-1>", x=x + 2, y=y + 4)
+        cell.event_generate("<ButtonRelease-1>", x=x + 2, y=y + 4)
+        self.root.update()
+        self.assertEqual(self.app.current_tab().path, str(work / "dados.txt"))
+
+    def test_file_the_student_creates(self):
+        work = self.file_sheet()
+        self.click_file("ola.py")
+        self.page.open_worksheet_file("novo.py", ask=lambda: False)
+        self.assertFalse((work / "novo.py").exists())
+        self.page.open_worksheet_file("novo.py", ask=lambda: True)
+        self.assertEqual(self.app.current_tab().path, str(work / "novo.py"))
+
     def test_keep_selected_program_with_multiple_tabs(self):
         self.app.open_file(self.write("outro.py", "print(2)"))
         self.app.open_file(self.editor.path)

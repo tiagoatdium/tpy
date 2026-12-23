@@ -36,10 +36,11 @@ def document_text(master, app):
     t.bind("<Button-1>", lambda e: t.focus_set(), add=True)
     smooth_wheel(t, scale)
     fonts = app.help_fonts
-    for name in ("h1", "h2", "h3", "b", "i", "code", "icode", "kbd", "task_box",
+    for name in ("h1", "h2", "h3", "b", "i", "code", "icode", "file", "kbd", "task_box",
                  "table_head"):
         t.tag_configure(name, font=fonts[{"b": "bold", "i": "italic", "code": "mono",
-                                          "icode": "mono", "kbd": "mono", "task_box": "body",
+                                          "icode": "mono", "file": "mono", "kbd": "mono",
+                                          "task_box": "body",
                                           "table_head": "mono_bold"}.get(name, name)])
     t.tag_configure("link", underline=True)
     t.tag_configure("code_tools", justify="right", spacing1=0, spacing3=0)
@@ -138,6 +139,8 @@ def document_colors(t):
     t.tag_configure("muted", foreground=T["muted"])
     t.tag_configure("kbd", background=T["kbd"])
     t.tag_configure("icode", background=T["code_bg"])
+    t.tag_configure("file", foreground=T["accent"], background=T["accent_soft"])
+    t.tag_configure("file_link", foreground=T["accent"])
     t.tag_configure("link", foreground=T["accent"])
     # O Tk estende o fundo do primeiro pedaço de uma linha até à margem esquerda:
     # nas linhas recuadas, a margem tem a cor do papel (e, nas notas, a da nota).

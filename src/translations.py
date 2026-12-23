@@ -423,6 +423,18 @@ TRANSLATIONS = {
         'fr': "Fichiers : {files}",
         'de': "Dateien: {files}",
     },
+    "{name} does not exist yet. Create it?": {
+        'pt': "{name} ainda não existe. Criar?",
+        'es': "{name} todavía no existe. ¿Crearlo?",
+        'fr': "{name} n'existe pas encore. Le créer ?",
+        'de': "{name} gibt es noch nicht. Anlegen?",
+    },
+    "Create file": {
+        'pt': "Criar ficheiro",
+        'es': "Crear archivo",
+        'fr': "Créer le fichier",
+        'de': "Datei anlegen",
+    },
     "Folder with the worksheets": {
         'pt': "Pasta com as fichas",
         'es': "Carpeta con las fichas",

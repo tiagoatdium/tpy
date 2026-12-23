@@ -1,6 +1,7 @@
 import os
 import re
 import shutil
+import sys
 import tempfile
 import threading
 import time
@@ -16,12 +17,16 @@ from .storage import (
 )
 from .shortcuts import with_keys
 from .testing import is_test_file
-from .ui import COLORS, THEME, Tooltip, ask_choice, ask_directory, dialogs, show_dialog, tk, ttk
+from .ui import COLORS, TEXT_EXTENSIONS, THEME, Tooltip, ask_choice, ask_directory, dialogs, show_dialog, tk, ttk
 from .worksheets import (
     ANSWERS_FILE, FICHA_IGNORED, FichaAnswers, _same_content, copy_ficha_files, download_fichas,
     exercise_number, ficha_files, ficha_markdown, fichas_cache_dir, fichas_cache_time, fichas_source,
     fichas_zip_url, file_stamp, list_fichas, plan_ficha, read_worksheet, worksheet_folders,
 )
+
+
+# Um programa no enunciado, como `ola.py`.
+PROGRAM_NAME = re.compile(r"[\w-]+(?:/[\w-]+)*\.py")
 
 
 class FichasTab(ttk.Frame):
@@ -38,6 +43,7 @@ class FichasTab(ttk.Frame):
         self.loading = False
         self.note = None             # aviso sobre a origem (sem rede, erro)
         self.images = []
+        self._files = frozenset()    # os ficheiros iniciais da ficha aberta
         self._fetch = None
         self.answers = None          # FichaAnswers da ficha aberta
         self._save_id = None
@@ -173,7 +179,7 @@ class FichasTab(ttk.Frame):
         t.configure(state="normal")
         t.delete("1.0", "end")
         for tag in t.tag_names():
-            if tag.startswith(("try", "go", "url", "task", "copy", "details_")) and \
+            if tag.startswith(("try", "go", "url", "open:", "task", "copy", "details_")) and \
                     tag not in ("try", "try_hint", "task_box", "task_done"):
                 t.tag_delete(tag)
         self.images = []
@@ -350,10 +356,16 @@ class FichasTab(ttk.Frame):
             self.save_answers()
         folder = self.ficha_folder(rel)
         files = ficha_files(folder)
+        self._files = frozenset(files)
         self._course_line(rel)
         if files:
-            t.insert("end", _("Files: {files}").format(files=", ".join(files)) + "\n",
-                     ("meta", "muted"))
+            before, after = _("Files: {files}").split("{files}")
+            t.insert("end", before, ("meta", "muted"))
+            for k, name in enumerate(files):
+                t.insert("end", ", " if k else "", ("meta", "muted"))
+                t.insert("end", name, ("meta", "muted") + (
+                    ("file_link",) + self._file_tags(name) if self._is_file(name) else ()))
+            t.insert("end", after + "\n", ("meta", "muted"))
         t.insert("end", "\n", "code_gap")
         self.render(parse_markdown(source), folder)
         self._end()
@@ -460,6 +472,20 @@ class FichasTab(ttk.Frame):
             t.tag_configure("math_mi" + pos, font=fonts["math_small_italic"],
                             offset=f"{offset * size:.1f}p")
 
+    def _is_file(self, text):
+        """``text`` é um ficheiro da ficha, ou um programa que o aluno vai criar? Um nome
+        como random.py não conta: esconderia o módulo do Python."""
+        if text in self._files:
+            return os.path.splitext(text)[1].lower() in TEXT_EXTENSIONS
+        return bool(PROGRAM_NAME.fullmatch(text)) and \
+            text[:-3] not in sys.stdlib_module_names
+
+    def _file_tags(self, name):
+        """As etiquetas que abrem o ficheiro ``name`` com um clique."""
+        tag = "open:" + name
+        self._actions[tag] = lambda e: self.open_worksheet_file(name)
+        return "action", tag
+
     def _inline(self, content, tags, *, fields=True):
         t = self.text
         for piece, style in parse_inline(content):
@@ -467,7 +493,7 @@ class FichasTab(ttk.Frame):
             if style in ("b", "i"):
                 extra = (style,)
             elif style == "code":
-                extra = ("icode",)
+                extra = ("file",) + self._file_tags(piece) if self._is_file(piece) else ("icode",)
             elif isinstance(style, tuple) and style[0] == "math":
                 for text, math_style in tex_spans(style[1]):
                     t.insert("end", text, tags + ("math_" + math_style,))
@@ -790,6 +816,8 @@ class FichasTab(ttk.Frame):
         cell.tag_configure("b", font=fonts["bold"])
         cell.tag_configure("i", font=fonts["italic"])
         cell.tag_configure("code", font=fonts["mono_bold" if head else "mono"])
+        cell.tag_configure("file", font=fonts["mono_bold" if head else "mono"],
+                           foreground=T["accent"], background=T["accent_soft"])
         size = abs(int(fonts["math"].cget("size")))
         for name, font in (("mr", "math"), ("mi", "math_italic")):
             cell.tag_configure("math_" + name, font=fonts[font])
@@ -809,9 +837,20 @@ class FichasTab(ttk.Frame):
                 style, str) else ""
             font = {"b": fonts["bold"], "i": fonts["italic"],
                     "code": fonts["mono_bold" if head else "mono"]}.get(tag, base)
-            cell.insert("end", piece, tag or ())
+            cell.insert("end", piece, "file" if tag == "code" and self._is_file(piece)
+                        else tag or ())
             width += font.measure(piece)
         cell.configure(state="disabled")
+        if cell.tag_ranges("file"):
+            cell.tag_bind("file", "<Enter>", lambda e: cell.configure(cursor="hand2"))
+            cell.tag_bind("file", "<Leave>", lambda e: cell.configure(cursor="xterm"))
+
+            def open_cell(event):
+                span = cell.tag_prevrange("file", "current + 1c")
+                if span and not cell.tag_ranges("sel"):
+                    self.open_worksheet_file(cell.get(*span))
+
+            cell.tag_bind("file", "<ButtonRelease-1>", open_cell)
         # Um clique simples prepara a expressão na consola. Arrastar continua
         # a selecionar texto, sem substituir o que está a ser escrito.
         if not head and cell.tag_ranges("code"):
@@ -922,6 +961,45 @@ class FichasTab(ttk.Frame):
             self.app.save_settings()
             self.current = None             # a lista das fichas da pasta nova
             self.refresh()
+
+    def open_worksheet_file(self, name, ask=None):
+        """Um clique no nome de um ficheiro abre-o. Se for preciso, começa a ficha."""
+        rel, app = self.current, self.app
+        if rel is None:
+            return
+        given = os.path.isfile(os.path.join(self.ficha_folder(rel), *name.split("/")))
+
+        def path():
+            course = app.course_folder()
+            return course and os.path.join(course, *rel.split("/"), *name.split("/"))
+
+        if not path() or not os.path.isfile(path()) and (
+                given or not os.path.isdir(os.path.dirname(path()))):
+            self.start()
+            if not path() or not os.path.isdir(os.path.dirname(path())):
+                return                             # o aluno cancelou
+        target = path()
+        if not os.path.isfile(target):
+            if given:
+                return
+            ask = ask or (lambda: show_dialog(
+                app.root, _("Worksheets"), _("{name} does not exist yet. Create it?").format(
+                    name=name), icon="question",
+                buttons=((_("Cancel"), False, "Tool.TButton"),
+                         (_("Create file"), True, "Run.TButton")), default=1, cancel=False))
+            if not ask():
+                return
+            try:
+                with open(target, "x", encoding="utf-8"):
+                    pass
+            except OSError as exc:
+                dialogs.showerror(_("New file"), str(exc), parent=app.root)
+                return
+            app.file_tree.refresh()
+        tab = app.open_file(target)
+        if tab is not None:
+            app.file_tree.reveal(target)
+            tab.text.focus_set()
 
     def start(self, ask=None):
         """Cria <pasta do curso>/<ficha>, copia os ficheiros iniciais que faltam, fecha

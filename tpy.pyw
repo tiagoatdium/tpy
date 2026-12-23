@@ -1825,6 +1825,18 @@ TRANSLATIONS = {
         'fr': "Fichiers : {files}",
         'de': "Dateien: {files}",
     },
+    "{name} does not exist yet. Create it?": {
+        'pt': "{name} ainda não existe. Criar?",
+        'es': "{name} todavía no existe. ¿Crearlo?",
+        'fr': "{name} n'existe pas encore. Le créer ?",
+        'de': "{name} gibt es noch nicht. Anlegen?",
+    },
+    "Create file": {
+        'pt': "Criar ficheiro",
+        'es': "Crear archivo",
+        'fr': "Créer le fichier",
+        'de': "Datei anlegen",
+    },
     "Folder with the worksheets": {
         'pt': "Pasta com as fichas",
         'es': "Carpeta con las fichas",
@@ -13939,6 +13951,7 @@ HELP = {
         ('li', 'Choose “Side by side” (F4) to read the worksheet on the right while writing code. Drag the divider to adjust the width. Press F4 again to return to a tab. A narrow window temporarily uses a tab.'),
         ('li', 'Choose a folder for your work. Start copies missing files, closes files from other folders and opens the program of the first exercise.'),
         ('li', 'Edited tests are kept. Look for an updated copy ending in .novo beside your file. Use Ctrl+T to run the selected tests.'),
+        ('li', 'The name of a file, such as hello.py, is highlighted. Click it to open the file. If you have not started the worksheet, tpy starts it first.'),
         ('li', 'In the code examples, click a line that starts with >>> to copy it to the console.'),
         ('li', 'Code blocks have a "Copy" button: paste the code in the editor with Ctrl+V.'),
         ('li', 'Some worksheets have boxes to tick (☐), fields and tables to fill in, and answer boxes. Your answers are saved automatically in the worksheet folder.'),
@@ -14072,6 +14085,7 @@ HELP = {
         ('li', 'Escolhe «Lado a lado» (F4) para leres a ficha à direita enquanto escreves o programa. Arrasta a divisória para ajustar a largura. Volta a carregar em F4 para regressar ao separador. Se a janela ficar estreita, a ficha passa temporariamente para um separador.'),
         ('li', 'Escolhe uma pasta para o teu trabalho. «Começar» copia os ficheiros em falta, fecha os de outras pastas e abre o programa do primeiro exercício.'),
         ('li', 'Se já alteraste os testes e houver uma versão nova, procura a cópia com a extensão .novo junto do teu ficheiro. Usa Ctrl+T para executar os testes que escolheste.'),
+        ('li', 'O nome de um ficheiro, como ola.py, aparece realçado. Clica nele para o abrires. Se ainda não começaste a ficha, o tpy começa-a primeiro.'),
         ('li', 'Nos exemplos de código, clica numa linha que começa por >>> para a copiar para a consola.'),
         ('li', 'Os blocos de código têm o botão «Copiar»: cola o código no editor com Ctrl+V.'),
         ('li', 'Algumas fichas têm caixas para marcar (☐), campos e tabelas para preencher e caixas de resposta. As respostas ficam guardadas automaticamente na pasta da ficha.'),
@@ -14205,6 +14219,7 @@ HELP = {
         ('li', 'Elige «En paralelo» (F4) para leer la ficha a la derecha mientras escribes el programa. Arrastra la división para ajustar el ancho. Pulsa F4 para volver a la pestaña. Si la ventana es estrecha, la ficha pasa temporalmente a una pestaña.'),
         ('li', 'Elija una carpeta para su trabajo. Empezar copia lo que falta, cierra los archivos de otras carpetas y abre el programa del primer ejercicio.'),
         ('li', 'Si has editado las pruebas, la actualización queda en un archivo .novo. Use Ctrl+T para ejecutar las pruebas elegidas.'),
+        ('li', 'El nombre de un archivo, como hola.py, aparece resaltado. Haga clic en él para abrirlo. Si todavía no ha empezado la ficha, tpy la empieza primero.'),
         ('li', 'En los ejemplos de código, haga clic en una línea que empiece por >>> para copiarla a la consola.'),
         ('li', 'Los bloques de código tienen el botón «Copiar»: pegue el código en el editor con Ctrl+V.'),
         ('li', 'Algunas fichas tienen casillas para marcar (☐), campos y tablas para rellenar y cuadros de respuesta. Las respuestas se guardan automáticamente en la carpeta de la ficha.'),
@@ -14338,6 +14353,7 @@ HELP = {
         ('li', 'Choisissez « Côte à côte » (F4) pour lire la fiche à droite du code. Faites glisser la séparation pour régler la largeur. Appuyez à nouveau sur F4 pour revenir à un onglet. Une fenêtre étroite affiche temporairement la fiche dans un onglet.'),
         ('li', 'Choisissez un dossier pour votre travail. Commencer copie les fichiers manquants, ferme ceux des autres dossiers et ouvre le programme du premier exercice.'),
         ('li', 'Si vous avez modifié les tests, la mise à jour est enregistrée dans un fichier .novo. Ctrl+T lance les tests choisis.'),
+        ('li', 'Le nom d\'un fichier, comme bonjour.py, est mis en évidence. Cliquez dessus pour l\'ouvrir. Si la fiche n\'est pas encore commencée, tpy la commence d\'abord.'),
         ('li', 'Dans les exemples de code, cliquez sur une ligne qui commence par >>> pour la copier dans la console.'),
         ('li', 'Les blocs de code ont un bouton « Copier » : collez le code dans l’éditeur avec Ctrl+V.'),
         ('li', 'Certaines fiches ont des cases à cocher (☐), des champs et des tableaux à remplir et des zones de réponse. Les réponses sont enregistrées automatiquement dans le dossier de la fiche.'),
@@ -14471,6 +14487,7 @@ HELP = {
         ('li', 'Mit „Nebeneinander“ (F4) kannst du das Arbeitsblatt rechts neben dem Code lesen. Ziehe die Trennlinie, um die Breite anzupassen. Mit F4 kehrst du zum Tab zurück. Bei schmalem Fenster erscheint das Blatt vorübergehend als Tab.'),
         ('li', 'Wählen Sie einen Ordner für Ihre Arbeit. Beginnen kopiert fehlende Dateien, schließt Dateien aus anderen Ordnern und öffnet das Programm der ersten Aufgabe.'),
         ('li', 'Nach eigenen Änderungen an Tests finden Sie die neue Version in einer .novo-Datei. Ctrl+T startet die gewählten Tests.'),
+        ('li', 'Der Name einer Datei, etwa hallo.py, ist hervorgehoben. Klicken Sie darauf, um sie zu öffnen. Ist das Arbeitsblatt noch nicht begonnen, beginnt tpy es zuerst.'),
         ('li', 'Klicken Sie in den Codebeispielen auf eine Zeile, die mit >>> beginnt, um sie in die Konsole zu kopieren.'),
         ('li', 'Codeblöcke haben die Schaltfläche „Kopieren“: Fügen Sie den Code mit Strg+V im Editor ein.'),
         ('li', 'Manche Arbeitsblätter haben Kästchen zum Abhaken (☐), Felder und Tabellen zum Ausfüllen und Antwortfelder. Die Antworten werden automatisch im Ordner des Arbeitsblatts gespeichert.'),
@@ -14621,10 +14638,11 @@ def document_text(master, app):
     t.bind("<Button-1>", lambda e: t.focus_set(), add=True)
     smooth_wheel(t, scale)
     fonts = app.help_fonts
-    for name in ("h1", "h2", "h3", "b", "i", "code", "icode", "kbd", "task_box",
+    for name in ("h1", "h2", "h3", "b", "i", "code", "icode", "file", "kbd", "task_box",
                  "table_head"):
         t.tag_configure(name, font=fonts[{"b": "bold", "i": "italic", "code": "mono",
-                                          "icode": "mono", "kbd": "mono", "task_box": "body",
+                                          "icode": "mono", "file": "mono", "kbd": "mono",
+                                          "task_box": "body",
                                           "table_head": "mono_bold"}.get(name, name)])
     t.tag_configure("link", underline=True)
     t.tag_configure("code_tools", justify="right", spacing1=0, spacing3=0)
@@ -14723,6 +14741,8 @@ def document_colors(t):
     t.tag_configure("muted", foreground=T["muted"])
     t.tag_configure("kbd", background=T["kbd"])
     t.tag_configure("icode", background=T["code_bg"])
+    t.tag_configure("file", foreground=T["accent"], background=T["accent_soft"])
+    t.tag_configure("file_link", foreground=T["accent"])
     t.tag_configure("link", foreground=T["accent"])
     # O Tk estende o fundo do primeiro pedaço de uma linha até à margem esquerda:
     # nas linhas recuadas, a margem tem a cor do papel (e, nas notas, a da nota).
@@ -14831,11 +14851,16 @@ class HelpTab(ttk.Frame):
 import os
 import re
 import shutil
+import sys
 import tempfile
 import threading
 import time
 import webbrowser
 
+
+
+# Um programa no enunciado, como `ola.py`.
+PROGRAM_NAME = re.compile(r"[\w-]+(?:/[\w-]+)*\.py")
 
 
 class FichasTab(ttk.Frame):
@@ -14852,6 +14877,7 @@ class FichasTab(ttk.Frame):
         self.loading = False
         self.note = None             # aviso sobre a origem (sem rede, erro)
         self.images = []
+        self._files = frozenset()    # os ficheiros iniciais da ficha aberta
         self._fetch = None
         self.answers = None          # FichaAnswers da ficha aberta
         self._save_id = None
@@ -14987,7 +15013,7 @@ class FichasTab(ttk.Frame):
         t.configure(state="normal")
         t.delete("1.0", "end")
         for tag in t.tag_names():
-            if tag.startswith(("try", "go", "url", "task", "copy", "details_")) and \
+            if tag.startswith(("try", "go", "url", "open:", "task", "copy", "details_")) and \
                     tag not in ("try", "try_hint", "task_box", "task_done"):
                 t.tag_delete(tag)
         self.images = []
@@ -15164,10 +15190,16 @@ class FichasTab(ttk.Frame):
             self.save_answers()
         folder = self.ficha_folder(rel)
         files = ficha_files(folder)
+        self._files = frozenset(files)
         self._course_line(rel)
         if files:
-            t.insert("end", _("Files: {files}").format(files=", ".join(files)) + "\n",
-                     ("meta", "muted"))
+            before, after = _("Files: {files}").split("{files}")
+            t.insert("end", before, ("meta", "muted"))
+            for k, name in enumerate(files):
+                t.insert("end", ", " if k else "", ("meta", "muted"))
+                t.insert("end", name, ("meta", "muted") + (
+                    ("file_link",) + self._file_tags(name) if self._is_file(name) else ()))
+            t.insert("end", after + "\n", ("meta", "muted"))
         t.insert("end", "\n", "code_gap")
         self.render(parse_markdown(source), folder)
         self._end()
@@ -15274,6 +15306,20 @@ class FichasTab(ttk.Frame):
             t.tag_configure("math_mi" + pos, font=fonts["math_small_italic"],
                             offset=f"{offset * size:.1f}p")
 
+    def _is_file(self, text):
+        """``text`` é um ficheiro da ficha, ou um programa que o aluno vai criar? Um nome
+        como random.py não conta: esconderia o módulo do Python."""
+        if text in self._files:
+            return os.path.splitext(text)[1].lower() in TEXT_EXTENSIONS
+        return bool(PROGRAM_NAME.fullmatch(text)) and \
+            text[:-3] not in sys.stdlib_module_names
+
+    def _file_tags(self, name):
+        """As etiquetas que abrem o ficheiro ``name`` com um clique."""
+        tag = "open:" + name
+        self._actions[tag] = lambda e: self.open_worksheet_file(name)
+        return "action", tag
+
     def _inline(self, content, tags, *, fields=True):
         t = self.text
         for piece, style in parse_inline(content):
@@ -15281,7 +15327,7 @@ class FichasTab(ttk.Frame):
             if style in ("b", "i"):
                 extra = (style,)
             elif style == "code":
-                extra = ("icode",)
+                extra = ("file",) + self._file_tags(piece) if self._is_file(piece) else ("icode",)
             elif isinstance(style, tuple) and style[0] == "math":
                 for text, math_style in tex_spans(style[1]):
                     t.insert("end", text, tags + ("math_" + math_style,))
@@ -15604,6 +15650,8 @@ class FichasTab(ttk.Frame):
         cell.tag_configure("b", font=fonts["bold"])
         cell.tag_configure("i", font=fonts["italic"])
         cell.tag_configure("code", font=fonts["mono_bold" if head else "mono"])
+        cell.tag_configure("file", font=fonts["mono_bold" if head else "mono"],
+                           foreground=T["accent"], background=T["accent_soft"])
         size = abs(int(fonts["math"].cget("size")))
         for name, font in (("mr", "math"), ("mi", "math_italic")):
             cell.tag_configure("math_" + name, font=fonts[font])
@@ -15623,9 +15671,20 @@ class FichasTab(ttk.Frame):
                 style, str) else ""
             font = {"b": fonts["bold"], "i": fonts["italic"],
                     "code": fonts["mono_bold" if head else "mono"]}.get(tag, base)
-            cell.insert("end", piece, tag or ())
+            cell.insert("end", piece, "file" if tag == "code" and self._is_file(piece)
+                        else tag or ())
             width += font.measure(piece)
         cell.configure(state="disabled")
+        if cell.tag_ranges("file"):
+            cell.tag_bind("file", "<Enter>", lambda e: cell.configure(cursor="hand2"))
+            cell.tag_bind("file", "<Leave>", lambda e: cell.configure(cursor="xterm"))
+
+            def open_cell(event):
+                span = cell.tag_prevrange("file", "current + 1c")
+                if span and not cell.tag_ranges("sel"):
+                    self.open_worksheet_file(cell.get(*span))
+
+            cell.tag_bind("file", "<ButtonRelease-1>", open_cell)
         # Um clique simples prepara a expressão na consola. Arrastar continua
         # a selecionar texto, sem substituir o que está a ser escrito.
         if not head and cell.tag_ranges("code"):
@@ -15736,6 +15795,45 @@ class FichasTab(ttk.Frame):
             self.app.save_settings()
             self.current = None             # a lista das fichas da pasta nova
             self.refresh()
+
+    def open_worksheet_file(self, name, ask=None):
+        """Um clique no nome de um ficheiro abre-o. Se for preciso, começa a ficha."""
+        rel, app = self.current, self.app
+        if rel is None:
+            return
+        given = os.path.isfile(os.path.join(self.ficha_folder(rel), *name.split("/")))
+
+        def path():
+            course = app.course_folder()
+            return course and os.path.join(course, *rel.split("/"), *name.split("/"))
+
+        if not path() or not os.path.isfile(path()) and (
+                given or not os.path.isdir(os.path.dirname(path()))):
+            self.start()
+            if not path() or not os.path.isdir(os.path.dirname(path())):
+                return                             # o aluno cancelou
+        target = path()
+        if not os.path.isfile(target):
+            if given:
+                return
+            ask = ask or (lambda: show_dialog(
+                app.root, _("Worksheets"), _("{name} does not exist yet. Create it?").format(
+                    name=name), icon="question",
+                buttons=((_("Cancel"), False, "Tool.TButton"),
+                         (_("Create file"), True, "Run.TButton")), default=1, cancel=False))
+            if not ask():
+                return
+            try:
+                with open(target, "x", encoding="utf-8"):
+                    pass
+            except OSError as exc:
+                dialogs.showerror(_("New file"), str(exc), parent=app.root)
+                return
+            app.file_tree.refresh()
+        tab = app.open_file(target)
+        if tab is not None:
+            app.file_tree.reveal(target)
+            tab.text.focus_set()
 
     def start(self, ask=None):
         """Cria <pasta do curso>/<ficha>, copia os ficheiros iniciais que faltam, fecha
