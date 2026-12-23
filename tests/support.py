@@ -1,10 +1,12 @@
 """Carrega tpy.pyw como módulo (a extensão .pyw não é importável) e as bases dos testes."""
 
+import faulthandler
 import importlib.machinery
 import importlib.util
 import os
 import queue
 import signal
+import sys
 import textwrap
 import time
 import traceback
@@ -41,6 +43,15 @@ def load_tpy():
 os.environ["TPY_LANG"] = "pt"
 tpy = load_tpy()
 tpy.set_language("pt")
+
+
+TEST_LIMIT_S = 300
+
+
+def limit_time(test):
+    """Um teste preso termina a execução e mostra a linha onde parou."""
+    faulthandler.dump_traceback_later(TEST_LIMIT_S, exit=True, file=sys.__stderr__)
+    test.addCleanup(faulthandler.cancel_dump_traceback_later)
 
 
 class BackendDriver:
@@ -124,6 +135,7 @@ def write(folder, name, content):
 
 class HelperTestCase(unittest.TestCase):
     def setUp(self):
+        limit_time(self)
         self.tmp = tempfile.TemporaryDirectory()
         self.folder = os.path.realpath(self.tmp.name)
         self.driver = None
@@ -155,6 +167,7 @@ class GuiTestCase(unittest.TestCase):
     """Base dos testes da interface: uma pasta temporária com prog.py e o tpy aberto."""
 
     def setUp(self):
+        limit_time(self)
         self.tmp = tempfile.TemporaryDirectory()
         self.folder = os.path.realpath(self.tmp.name)
         os.environ["TPY_CONFIG"] = os.path.join(self.folder, "config.json")
