@@ -9979,6 +9979,9 @@ HIDDEN_NAMES = {"__pycache__", ".git", ".venv", "venv", ".idea", ".vscode",
                 ".mypy_cache", ".pytest_cache", "desktop.ini", "Thumbs.db"}
 MAX_OPEN_BYTES = 2_000_000
 GC_INTERVAL_S = 2.0
+# Enquanto o aluno não arrastar a divisória, o explorador acompanha a largura da janela:
+# parte da largura, mínimo e máximo em px a 100 %.
+EXPLORER_SHARE = (0.2, 240, 420)
 EXPLORER_MIN_WIDTH = 160     # px a 100 %; o editor fica sempre com pelo menos
 EDITOR_MIN_WIDTH = 320       # esta largura
 SIDE_WIDTH = 360             # px a 100 %: as variáveis ao lado, de início
@@ -16623,7 +16626,11 @@ class App:
         self.right_pane = right
         self.main_pane = main
         self._sash_done = False
-        self.explorer_width = int(240 * self.ui_scale)
+        saved = self.config.get("chosen_explorer_width")
+        # A largura escolhida ao arrastar; None: acompanha a janela.
+        self.explorer_width = saved if isinstance(saved, int) and saved >= 120 else None
+        self._explorer_applied = 0
+        self.explorer_narrow = False  # F8: só até fechar o tpy
         main.bind("<Configure>", self._on_main_configure, add=True)
         main.bind("<B1-Motion>", self._on_sash_drag, add=True)
         main.bind("<ButtonRelease-1>", self._on_sash_release, add=True)
@@ -16828,11 +16835,6 @@ class App:
         if self._sash_done or self.right_pane.winfo_height() < 100:
             return
         self._sash_done = True
-        saved = self.config.get("explorer_width")
-        if isinstance(saved, int) and saved >= 120:
-            self.explorer_width = saved
-        else:
-            self.explorer_width = min(int(300 * self.ui_scale), self.main_pane.winfo_width() // 5)
         self._apply_explorer_width()
         try:
             ratio = 0.47 if self.right_pane.winfo_height() < 530 * self.ui_scale else 0.57
@@ -16856,7 +16858,11 @@ class App:
         a janela voltar a alargar.
         """
         minimum, maximum = self._explorer_limits()
-        width = max(minimum, min(self.explorer_width, maximum))
+        part, low, high = EXPLORER_SHARE
+        automatic = max(low * self.ui_scale,
+                        min(self.main_pane.winfo_width() * part, high * self.ui_scale))
+        wanted = minimum if self.explorer_narrow else self.explorer_width or int(automatic)
+        width = self._explorer_applied = max(minimum, min(wanted, maximum))
         try:
             if self.main_pane.sashpos(0) != width:
                 self.main_pane.sashpos(0, width)
@@ -16890,7 +16896,10 @@ class App:
             return
         self._clamp_sash()
         try:
-            self.explorer_width = int(self.main_pane.sashpos(0))
+            width = int(self.main_pane.sashpos(0))
+            if abs(width - self._explorer_applied) > 2:      # um clique não é uma escolha
+                self.explorer_width = width
+                self.explorer_narrow = False
         except tk.TclError:
             pass
 
@@ -16900,7 +16909,7 @@ class App:
             self.toggle_layout()
         self.console.show_variables()
         self.console.variables.set_view("boxes")
-        self.explorer_width = self._explorer_limits()[0]
+        self.explorer_narrow = True
         self._apply_explorer_width()
         self.right_pane.sashpos(0, int(self.right_pane.winfo_height() * 0.45))
         self.console.split.sashpos(0, self.console.split.winfo_width() // 2)
@@ -18663,10 +18672,8 @@ class App:
         self.config.update(folder=self.folder, folders=self.folders,
                            font_size=abs(int(self.font.cget("size"))),
                            geometry=self.root.geometry())
-        try:
-            self.config["explorer_width"] = int(self.explorer_width)
-        except tk.TclError:
-            pass
+        if self.explorer_width:
+            self.config["chosen_explorer_width"] = self.explorer_width
         self.config["side_width"] = int(self.side_width)
         self.save_settings()
         self.shutdown()

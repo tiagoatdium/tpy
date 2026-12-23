@@ -121,6 +121,9 @@ HIDDEN_NAMES = {"__pycache__", ".git", ".venv", "venv", ".idea", ".vscode",
                 ".mypy_cache", ".pytest_cache", "desktop.ini", "Thumbs.db"}
 MAX_OPEN_BYTES = 2_000_000
 GC_INTERVAL_S = 2.0
+# Enquanto o aluno não arrastar a divisória, o explorador acompanha a largura da janela:
+# parte da largura, mínimo e máximo em px a 100 %.
+EXPLORER_SHARE = (0.2, 240, 420)
 EXPLORER_MIN_WIDTH = 160     # px a 100 %; o editor fica sempre com pelo menos
 EDITOR_MIN_WIDTH = 320       # esta largura
 SIDE_WIDTH = 360             # px a 100 %: as variáveis ao lado, de início

@@ -352,10 +352,39 @@ class GuiTests(GuiTestCase):
     def test_explorer_width_is_restored(self):
         self.root.geometry("1200x780")
         self.root.update()
-        self.app.config["explorer_width"] = 300
-        self.app._sash_done = False
-        self.app._initial_sash()
+        self.wait(lambda: self.app._sash_done)
+        self.app.main_pane.sashpos(0, 300)
+        self.app._on_sash_release()
+        self.app.classroom_layout()             # F8 só estreita até fechar
+        self.app.quit()
+        self.assertEqual(tpy.load_config()["chosen_explorer_width"], 300)
+        self.root = tk.Tk()
+        self.app = tpy.App(self.root)
+        self.root.geometry("1200x780")
+        self.wait(lambda: self.app._sash_done)
         self.assertAlmostEqual(self.app.main_pane.sashpos(0), 300, delta=8)
+
+    def test_explorer_follows_the_window_until_dragged(self):
+        """Ao maximizar, o explorador ficava com a largura da janela pequena."""
+        app, scale = self.app, self.app.ui_scale
+
+        def resize(width):
+            self.root.geometry(f"{width}x700")
+            self.wait(lambda: abs(app.main_pane.winfo_width() - width) < 30)
+            app._on_main_configure()
+            self.root.update()
+            return app.main_pane.sashpos(0)
+
+        small, large = resize(int(1100 * scale)), resize(int(1900 * scale))
+        self.assertAlmostEqual(small, 240 * scale, delta=3)
+        self.assertAlmostEqual(large, 1900 * scale * 0.2, delta=8)
+        app.main_pane.event_generate("<ButtonRelease-1>", x=large, y=10)   # só um clique
+        self.assertIsNone(app.explorer_width)
+        self.assertAlmostEqual(resize(int(1100 * scale)), small, delta=3)
+        app.quit()
+        self.assertNotIn("chosen_explorer_width", tpy.load_config())
+        self.root = tk.Tk()                    # para o tearDown
+        self.app = tpy.App(self.root)
 
     def test_clear_console(self):
         self.type_in_console("print('linha antiga')")
@@ -376,7 +405,10 @@ class GuiTests(GuiTestCase):
             return pane.sashpos(0)
 
         minimum = int(tpy.EXPLORER_MIN_WIDTH * self.app.ui_scale)
-        wide = resize(1400)
+        resize(1400)
+        pane.sashpos(0, 330)                                   # a largura escolhida
+        self.app._on_sash_release()
+        wide = pane.sashpos(0)
         self.assertAlmostEqual(resize(1100), wide, delta=2)
         self.assertGreaterEqual(resize(420), minimum - 2)      # nunca desaparece
         self.assertAlmostEqual(resize(1400), wide, delta=2)    # volta ao que era
